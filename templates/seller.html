@@ -1,0 +1,587 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- HOMEPAGE STYLE BACKGROUND -->
+
+<div class="seller-bg"></div>
+<div class="seller-blob blob1"></div>
+<div class="seller-blob blob2"></div>
+<div class="seller-blob blob3"></div>
+
+<div class="container mt-5">
+
+<!-- HEADER -->
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+<h2 class="fw-bold">📊 Seller Dashboard</h2>
+
+<div>
+
+<a href="/sell" class="btn btn-success me-2">
++ Add Product
+</a>
+
+<a href="/seller-disputes" class="btn btn-danger">
+⚠ Disputes
+</a>
+
+</div>
+
+</div>
+
+<!-- STATISTICS -->
+
+<div class="row g-4 mb-5">
+
+<div class="col-md-3">
+<div class="stat-card">
+<h6>Total Earnings</h6>
+<div class="stat-value text-success">
+₹{{ total_earnings }}
+</div>
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="stat-card">
+<h6>Pending Payout</h6>
+<div class="stat-value text-warning">
+₹{{ pending_payout }}
+</div>
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="stat-card">
+<h6>Paid Out</h6>
+<div class="stat-value text-primary">
+₹{{ paid_payout }}
+</div>
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="stat-card">
+<h6>Total Products</h6>
+<div class="stat-value">
+{{ products|length }}
+</div>
+</div>
+</div>
+
+</div>
+
+<!-- REFUND / CANCEL PANEL -->
+
+{% set cancelled_orders = [] %}
+
+{% for o in orders %}
+{% if o.fulfillment_status == "Cancelled" %}
+{% set _ = cancelled_orders.append(o) %}
+{% endif %}
+{% endfor %}
+
+{% if cancelled_orders|length > 0 %}
+
+<div class="alert alert-warning mb-5">
+
+<h5 class="mb-3">
+⚠ Refund / Cancelled Orders
+</h5>
+
+<p class="small text-muted">
+These orders were cancelled and refunded automatically.
+</p>
+
+{% for c in cancelled_orders %}
+
+<div class="d-flex justify-content-between align-items-center border-bottom py-2">
+
+<div>
+
+<b>#{{c.order_id}}</b>
+
+<span class="text-muted ms-2">
+₹{{c.price}}
+</span>
+
+{% if c.cancel_reason %}
+
+<br>
+
+<small class="text-muted">
+Reason: {{c.cancel_reason}}
+</small>
+
+{% endif %}
+
+</div>
+
+<div>
+
+{% if c.refund_status == "Credited" %}
+
+<span class="badge bg-success">
+Refund Completed
+</span>
+
+{% else %}
+
+<span class="text-muted">—</span>
+
+{% endif %}
+
+
+</div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+{% endif %}
+
+<!-- PRODUCTS -->
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+
+<h3>Your Products</h3>
+
+<a href="/sell" class="btn btn-outline-success btn-sm">
+Add Product
+</a>
+
+</div>
+
+<div class="row g-4 mb-5">
+
+{% for product in products %}
+
+<div class="col-lg-4 col-md-6">
+
+<div class="product-card">
+
+<div class="product-img">
+
+{% if product.images and product.images|length > 0 %}
+
+<img src="{{ url_for('static', filename='uploads/' ~ product.images[0].image) }}">
+
+{% else %}
+
+<img src="{{ url_for('static', filename='uploads/noimage.png') }}">
+
+{% endif %}
+
+</div>
+
+<div class="product-body">
+
+<h6>{{ product.name }}</h6>
+
+<p class="text-muted small">
+{{ product.category.name if product.category else "Uncategorized" }}
+</p>
+
+<p class="price">
+₹{{ product.price }}
+
+{% if product.discount and product.discount > 0 %}
+
+<span class="badge bg-danger ms-2">
+-{{ product.discount }}%
+</span>
+
+{% endif %}
+
+</p>
+
+<div class="d-flex gap-2 mt-2">
+
+<a href="/edit-product/{{ product.id }}"
+class="btn btn-primary btn-sm">
+Edit </a>
+
+<a href="/seller/discount/{{ product.id }}"
+class="btn btn-warning btn-sm">
+Set Discount </a>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+<!-- ORDERS -->
+
+<h3 class="mb-3">Orders Received</h3>
+
+<table class="table table-hover align-middle shadow-sm">
+
+<thead class="table-light">
+
+<tr>
+<th>Order ID</th>
+<th>Transaction</th>
+<th>Price</th>
+<th>Purchase Time</th>
+<th>Estimated Delivery</th>
+<th>Fulfillment</th>
+<th>Payout</th>
+<th>Refund</th>
+<th>Chat</th>
+<th>Action</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for order in orders %}
+
+<tr>
+
+<td>#{{order.order_id}}</td>
+
+<td class="text-muted small">
+{{order.transaction_id}}
+</td>
+
+<td class="fw-bold text-success">
+₹{{order.price}}
+</td>
+
+<td>
+{{order.purchase_time.strftime("%d %b %Y %H:%M")}}
+</td>
+
+<!-- DELIVERY -->
+<td>
+
+{% if order.fulfillment_status != "Cancelled" %}
+
+<form method="POST" action="/update-delivery/{{order.id}}">
+
+<input type="date"
+name="estimated_delivery"
+class="form-control form-control-sm"
+value="{{ order.estimated_delivery.strftime('%Y-%m-%d') if order.estimated_delivery else '' }}">
+
+<button class="btn btn-sm btn-outline-primary mt-1">
+Set
+</button>
+
+</form>
+
+{% else %}
+<span class="badge bg-danger">Cancelled</span>
+{% endif %}
+
+</td>
+
+<!-- FULFILLMENT -->
+<td>
+
+{% if order.fulfillment_status == "Delivered" %}
+<span class="badge bg-success">Delivered</span>
+
+{% elif order.fulfillment_status == "Out for Delivery" %}
+<span class="badge bg-primary">Out for Delivery</span>
+
+{% elif order.fulfillment_status == "Shipped" %}
+<span class="badge bg-info text-dark">Shipped</span>
+
+{% elif order.fulfillment_status == "Cancelled" %}
+<span class="badge bg-danger">Cancelled</span>
+
+{% else %}
+<span class="badge bg-warning text-dark">Processing</span>
+
+{% endif %}
+
+</td>
+
+<!-- PAYOUT -->
+<td>
+{% if order.payout_status == "Paid" %}
+<span class="badge bg-success">Paid</span>
+{% else %}
+<span class="badge bg-danger">Pending</span>
+{% endif %}
+</td>
+
+<!-- REFUND -->
+<td>
+{% if order.refund_status == "Credited" %}
+<span class="badge bg-success">Refund Completed</span>
+{% else %}
+<span class="text-muted">—</span>
+{% endif %}
+</td>
+
+<!-- CHAT STATUS -->
+<td>
+
+{% if order.chat_enabled %}
+<span class="badge bg-success">Chat Enabled</span>
+
+{% elif order.chat_request_status == "Pending" %}
+<span class="badge bg-warning text-dark">Pending Admin</span>
+
+{% elif order.chat_request_status == "Rejected" %}
+<span class="badge bg-danger">Rejected</span>
+
+{% else %}
+<span class="text-muted">Not Requested</span>
+
+{% endif %}
+
+</td>
+
+<!-- ACTION -->
+<td>
+
+<a href="/order/{{order.id}}" class="btn btn-outline-primary btn-sm">
+View
+</a>
+
+{% if order.chat_enabled %}
+
+<a href="/messages/{{order.buyer_id}}" class="btn btn-success btn-sm">
+💬 Chat Buyer
+</a>
+
+{% else %}
+
+<form action="/request-chat/{{order.id}}" method="POST" class="mt-1">
+<textarea name="reason" class="form-control form-control-sm mb-1" required></textarea>
+<button class="btn btn-warning btn-sm w-100">Request Chat</button>
+</form>
+
+{% endif %}
+
+<!-- ✅ CORRECT ROUTE -->
+<a href="/messages/{{order.buyer_id}}" class="btn btn-success btn-sm mt-1">
+💬 Chat Buyer
+</a>
+
+{% if order.fulfillment_status != "Cancelled" and order.fulfillment_status != "Delivered" %}
+
+<form method="POST"
+action="/seller/cancel-order/{{order.id}}"
+class="mt-2">
+
+<textarea
+name="reason"
+class="form-control form-control-sm mb-1"
+required></textarea>
+
+<button class="btn btn-danger btn-sm w-100">
+Cancel Order
+</button>
+
+</form>
+
+{% endif %}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+<!-- SHIPMENT TRACKING -->
+
+<h3 class="mt-5 mb-3">Shipment Tracking</h3>
+
+<table class="table table-bordered shadow-sm">
+
+    <tr>
+<th>Order</th>
+<th>Tracking ID</th>
+<th>Status</th>
+<th>Location</th>
+<th>Shipment Address</th>
+<th>Note</th>
+<th>Update</th>
+</tr>
+
+{% for order in orders %}
+
+<tr>
+
+<td>#{{order.order_id}}</td>
+
+<td>
+
+{% if order.tracking_id %}
+
+<span class="badge bg-dark">
+{{ order.tracking_id }}
+</span>
+
+<button
+class="btn btn-sm btn-outline-secondary ms-1"
+onclick="
+navigator.clipboard.writeText('{{ order.tracking_id }}');
+this.innerText='Copied';
+setTimeout(()=>this.innerText='Copy',1500);
+">
+Copy
+</button>
+
+<a
+href="/track?tracking_id={{ order.tracking_id }}"
+class="btn btn-sm btn-outline-primary ms-1">
+Track
+</a>
+
+{% else %}
+
+<span class="text-muted">Not Generated</span>
+
+{% endif %}
+
+</td>
+
+<td>{{order.tracking_status if order.tracking_status else "Not Updated"}}</td>
+
+<td>{{order.tracking_location if order.tracking_location else "—"}}</td>
+
+<td>{{order.shipment_address if order.shipment_address else "—"}}</td>
+
+<td>{{order.tracking_note if order.tracking_note else "—"}}</td>
+
+<td>
+
+<form method="POST" action="/seller/update-tracking/{{order.id}}">
+
+<input type="hidden" name="notify_buyer" value="true">
+
+<select name="status" class="form-select form-select-sm mb-1">
+
+<option value="Packed">Packed</option>
+<option value="Shipped">Shipped</option>
+<option value="Warehouse">Reached Warehouse</option>
+<option value="Transit">In Transit</option>
+<option value="City Hub">Reached City Hub</option>
+<option value="Out for Delivery">Out for Delivery</option>
+<option value="Delivered">Delivered</option>
+
+</select>
+
+<input type="text" name="location" placeholder="Current Location" class="form-control form-control-sm mb-1">
+
+<input type="text" name="address" placeholder="Shipment Address" class="form-control form-control-sm mb-1">
+
+<input type="text" name="note" placeholder="Optional Note" class="form-control form-control-sm mb-1">
+
+<button class="btn btn-primary btn-sm w-100">
+Update Tracking
+</button>
+
+</form>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+
+<style>
+
+.seller-bg{
+position:fixed;
+inset:0;
+background:linear-gradient(135deg,#eef2ff,#f8fafc);
+z-index:-5;
+}
+
+.seller-blob{
+position:fixed;
+width:420px;
+height:420px;
+filter:blur(90px);
+opacity:.6;
+z-index:-4;
+}
+
+.blob1{background:#6366f1;top:-120px;left:-120px;}
+.blob2{background:#06b6d4;bottom:-120px;right:-120px;}
+.blob3{background:#22c55e;top:40%;left:60%;}
+
+.stat-card{
+background:rgba(255,255,255,0.9);
+padding:20px;
+border-radius:14px;
+box-shadow:0 10px 30px rgba(0,0,0,0.06);
+backdrop-filter:blur(10px);
+}
+
+.stat-value{
+font-size:22px;
+font-weight:700;
+}
+
+.product-card{
+background:white;
+border-radius:14px;
+overflow:hidden;
+box-shadow:0 10px 25px rgba(0,0,0,0.06);
+}
+
+.product-img img{
+width:100%;
+height:180px;
+object-fit:cover;
+}
+
+.product-body{
+padding:15px;
+}
+
+.price{
+font-weight:700;
+color:#16a34a;
+}
+
+</style>
+
+<script>
+
+function checkMessages(){
+
+fetch("/unread-messages")
+.then(res => res.json())
+.then(data => {
+
+if(data.count > 0){
+document.title = "(" + data.count + ") Seller Dashboard";
+}
+
+});
+
+}
+
+setInterval(checkMessages, 5000);
+
+</script>
+
+{% endblock %}

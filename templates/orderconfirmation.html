@@ -1,0 +1,324 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="success-bg"></div>
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+
+<div class="container py-5">
+
+<!-- PROGRESS BAR -->
+
+<div class="progress-steps mb-5">
+<div class="step done">Cart</div>
+<div class="step done">Checkout</div>
+<div class="step done">Payment</div>
+<div class="step active">Success</div>
+</div>
+
+<!-- SUCCESS CARD -->
+
+<div class="success-card">
+
+<div class="success-icon">
+<i class="bi bi-check-circle-fill"></i>
+</div>
+
+<h2 class="text-success fw-bold mb-2">Order Confirmed</h2>
+
+<p class="text-muted">
+Your order has been successfully placed.
+</p>
+
+<hr>
+
+<!-- ORDER ID -->
+
+<div class="order-id">
+Order ID
+<h3>{{ order.order_id }}</h3>
+</div>
+
+<hr>
+
+<!-- CUSTOMER + ADDRESS -->
+
+<div class="row mt-4 text-start">
+
+<div class="col-md-6">
+
+<h6 class="section-title">Customer</h6>
+
+<p>
+{{ order.name }} <br>
+{{ order.email }} <br>
+{{ order.phone }}
+</p>
+
+</div>
+
+<div class="col-md-6">
+
+<h6 class="section-title">Delivery Address</h6>
+
+<p>
+{{ order.address }}
+</p>
+
+</div>
+
+</div>
+
+<hr>
+
+<!-- ORDER ITEMS -->
+
+<h5 class="text-start mb-3">Purchased Items</h5>
+
+{% if items %}
+
+{% for item in items %}
+
+<div class="order-item">
+
+{% if item.product.images %} <img src="{{ url_for('static', filename='uploads/' + item.product.images[0].image) }}">
+{% else %} <img src="{{ url_for('static', filename='uploads/noimage.png') }}">
+{% endif %}
+
+<div class="flex-grow-1">
+
+<b>{{ item.product.name }}</b><br>
+
+<span class="text-muted">
+₹{{ item.product.price }} × {{ item.quantity }}
+</span>
+
+</div>
+
+<b>₹{{ item.total }}</b>
+
+</div>
+
+{% endfor %}
+
+{% endif %}
+
+<hr>
+
+<!-- PAYMENT SUMMARY -->
+
+<div class="payment-box">
+
+<div class="row text-start">
+
+<div class="col-md-6">
+
+<p class="mb-1">
+Subtotal
+</p>
+
+<p class="mb-1 text-success">
+Coupon Discount
+</p>
+
+<p class="mb-1">
+Platform Fee
+</p>
+
+<h5>Total Paid</h5>
+
+</div>
+
+<div class="col-md-6 text-end">
+
+<p class="mb-1">
+₹{{ subtotal or order.price }}
+</p>
+
+<p class="mb-1 text-success">
+-₹{{ discount or 0 }}
+</p>
+
+<p class="mb-1">
+₹{{ platform_fee or 0 }}
+</p>
+
+<h5 class="text-success">
+₹{{ order.price or 0 }}
+</h5>
+
+</div>
+
+</div>
+
+</div>
+
+<hr>
+
+<!-- PAYMENT DETAILS -->
+
+<div class="row mt-3 text-start">
+
+<div class="col-md-6">
+
+<h6 class="section-title">Payment Method</h6>
+
+<p>
+{{ order.payment_method or "Online Payment" }}
+</p>
+
+</div>
+
+<div class="col-md-6 text-md-end">
+
+<h6 class="section-title">Payment ID</h6>
+
+<p class="text-muted">
+{{ order.payment_id or "N/A" }}
+</p>
+
+</div>
+
+</div>
+
+<!-- ACTION BUTTONS -->
+
+<div class="mt-4">
+
+<a href="/" class="btn btn-primary btn-lg me-2">
+Continue Shopping
+</a>
+
+<button onclick="window.print()" class="btn btn-outline-dark btn-lg">
+<i class="bi bi-printer"></i> Download Receipt
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<style>
+
+/* HOMEPAGE BACKGROUND */
+
+.success-bg{
+position:fixed;
+inset:0;
+background:linear-gradient(135deg,#eef2ff,#f8fafc);
+z-index:-5;
+}
+
+.blob{
+position:fixed;
+width:420px;
+height:420px;
+filter:blur(90px);
+opacity:.6;
+z-index:-4;
+}
+
+.blob1{background:#6366f1;top:-120px;left:-120px;}
+.blob2{background:#06b6d4;bottom:-120px;right:-120px;}
+.blob3{background:#22c55e;top:40%;left:60%;}
+
+/* SUCCESS CARD */
+
+.success-card{
+background:white;
+padding:50px;
+border-radius:18px;
+box-shadow:0 20px 50px rgba(0,0,0,0.08);
+max-width:900px;
+margin:auto;
+text-align:center;
+}
+
+/* SUCCESS ICON */
+
+.success-icon{
+font-size:70px;
+color:#16a34a;
+margin-bottom:15px;
+animation:pop .6s ease;
+}
+
+@keyframes pop{
+0%{transform:scale(.4);opacity:0}
+100%{transform:scale(1);opacity:1}
+}
+
+/* ORDER ITEMS */
+
+.order-item{
+display:flex;
+align-items:center;
+gap:15px;
+margin-bottom:12px;
+}
+
+.order-item img{
+width:60px;
+border-radius:8px;
+}
+
+/* ORDER ID */
+
+.order-id{
+font-weight:600;
+color:#555;
+}
+
+.order-id h3{
+color:#0d6efd;
+font-weight:700;
+}
+
+/* PAYMENT BOX */
+
+.payment-box{
+background:#f8fafc;
+padding:20px;
+border-radius:12px;
+}
+
+/* SECTION TITLE */
+
+.section-title{
+font-weight:600;
+margin-bottom:8px;
+color:#444;
+}
+
+/* PROGRESS STEPS */
+
+.progress-steps{
+display:flex;
+justify-content:center;
+gap:25px;
+flex-wrap:wrap;
+}
+
+.step{
+padding:8px 16px;
+border-radius:20px;
+background:#e5e7eb;
+font-size:14px;
+font-weight:500;
+}
+
+.step.done{
+background:#22c55e;
+color:white;
+}
+
+.step.active{
+background:#0d6efd;
+color:white;
+}
+
+</style>
+
+{% endblock %}

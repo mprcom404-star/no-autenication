@@ -1,0 +1,579 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- BACKGROUND -->
+
+<div class="bg-gradient-layer"></div>
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+
+
+<!-- HERO BANNER -->
+
+<div class="hero-wrapper">
+
+<div id="heroSlider" class="carousel slide" data-bs-ride="carousel" data-bs-interval="6000">
+
+<div class="carousel-inner">
+
+{% for i in range(1,7) %}
+<div class="carousel-item {% if i==1 %}active{% endif %}">
+<img src="{{ url_for('static', filename='banners/banner'+i|string+'.png') }}" class="hero-img">
+</div>
+{% endfor %}
+
+</div>
+
+<button class="carousel-control-prev" type="button" data-bs-target="#heroSlider" data-bs-slide="prev">
+<span class="carousel-control-prev-icon"></span>
+</button>
+
+<button class="carousel-control-next" type="button" data-bs-target="#heroSlider" data-bs-slide="next">
+<span class="carousel-control-next-icon"></span>
+</button>
+
+</div>
+</div>
+
+
+<!-- SEARCH BAR -->
+
+<div class="container search-wrapper" style="position:relative;"></div>
+
+<form method="GET" action="/" class="search-bar-modern">
+
+<i class="bi bi-search"></i>
+
+<input
+name="search"
+value="{{ request.args.get('search','') }}"
+placeholder="Search books, notes, calculators..."
+class="search-input-modern"
+autocomplete="off">
+<div id="suggestionsBox" class="suggestions-box"></div>
+
+<button type="submit" class="search-submit">
+Search
+</button>
+
+
+
+<button type="button" class="filter-btn" onclick="toggleFilters()">
+<i class="bi bi-three-dots-vertical"></i>
+</button>
+
+<!-- ✅ PASTE FILTER PANEL HERE -->
+<div class="filter-panel-modern" id="filterPanel">
+
+<h6>Filter Materials</h6>
+
+<select name="category">
+<option value="">Category</option>
+
+{% for c in categories %}
+<option value="{{ c.id }}"
+{% if request.args.get('category') == c.id|string %}selected{% endif %}>
+{{ c.name }}
+</option>
+{% endfor %}
+
+</select>
+
+<select name="sort">
+<option value="">Sort</option>
+<option value="low">Price Low → High</option>
+<option value="high">Price High → Low</option>
+</select>
+
+<select name="price">
+<option value="">Price</option>
+<option value="100">Under ₹100</option>
+<option value="500">Under ₹500</option>
+<option value="1000">Under ₹1000</option>
+</select>
+<button type="submit" class="apply-filter-btn w-100">
+Apply Filters
+</button>
+
+</div>
+
+</form>
+
+
+
+
+</div>
+
+
+<!-- CATEGORY SECTION -->
+
+<section class="categories container mt-5">
+
+<h3 class="section-title">Browse Categories</h3>
+
+<div class="category-grid">
+
+{% for c in categories %}
+<a href="/?category={{ c.id }}" class="category-card">
+<img src="{{ url_for('static', filename='category/' + c.name|lower + '.jpg') }}">
+<div class="cat-label">{{ c.name }}</div>
+</a>
+{% endfor %}
+
+<a href="/sell" class="category-card">
+<img src="{{ url_for('static', filename='category/sell.jpg') }}">
+<div class="cat-label">Sell Item</div>
+</a>
+
+</div>
+
+</section>
+
+
+<!-- PRODUCTS -->
+
+<section class="products container mt-5">
+
+<h2 class="section-title">Available Materials</h2>
+
+<div class="row g-4">
+
+{% for item in items %}
+
+<div class="col-lg-3 col-md-4 col-6">
+
+<div class="product-card">
+
+<div class="product-img">
+
+{% if item.images and item.images|length > 0 %}
+<img src="{{ url_for('static', filename='uploads/' + item.images[0].image) }}">
+{% else %}
+<img src="{{ url_for('static', filename='uploads/noimage.png') }}">
+{% endif %}
+
+<a href="/wishlist/{{item.id}}" class="wishlist-btn">❤</a>
+
+<a href="/product/{{item.id}}" class="view-btn">
+<i class="bi bi-eye"></i>
+</a>
+
+</div>
+
+<div class="product-body">
+
+<h6 class="product-title">{{ item.name }}</h6>
+
+<p class="product-desc">{{ item.description }}</p>
+
+<div class="rating-stars">
+★ ★ ★ ★ ☆
+</div>
+
+<span class="price">₹{{ item.price }}</span>
+
+<a href="/add-cart/{{item.id}}" class="add-cart-btn">
+ADD TO CART
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+</section>
+
+
+
+<style>
+
+
+/* BACKGROUND */
+
+.bg-gradient-layer{
+position:fixed;
+inset:0;
+background:linear-gradient(135deg,#eef2ff,#f8fafc);
+z-index:-5;
+}
+
+.blob{
+position:fixed;
+width:420px;
+height:420px;
+filter:blur(90px);
+opacity:.6;
+z-index:-4;
+}
+
+.blob1{background:#6366f1;top:-120px;left:-120px;}
+.blob2{background:#06b6d4;bottom:-120px;right:-120px;}
+.blob3{background:#22c55e;top:40%;left:60%;}
+
+/* PRODUCT */
+
+.product-card{
+background:white;
+border-radius:20px;
+overflow:hidden;
+box-shadow:0 15px 40px rgba(0,0,0,0.15);
+transition:.3s;
+}
+
+.product-card:hover{
+transform:translateY(-10px);
+}
+
+.product-img img{
+width:100%;
+height:220px;
+object-fit:cover;
+}
+
+.product-body{
+padding:18px;
+text-align:center;
+}
+
+.product-desc{
+font-size:13px;
+color:#6b7280;
+height:34px;
+overflow:hidden;
+}
+
+.rating-stars{
+color:#f59e0b;
+margin:6px 0;
+}
+
+.price{
+font-weight:bold;
+display:block;
+margin-bottom:10px;
+}
+
+.add-cart-btn{
+display:block;
+width:100%;
+padding:10px;
+border-radius:12px;
+background:linear-gradient(#6b3f23,#4b2e1a);
+color:white;
+text-decoration:none;
+}
+
+ /* 🔥 FIX CATEGORY SIZE + LOOK */
+
+.category-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:20px;
+margin-top:20px;
+max-width:1100px;   /* prevent full stretch */
+margin-left:auto;
+margin-right:auto;
+}
+
+.category-card{
+position:relative;
+height:160px;              /* reduced */
+border-radius:16px;
+overflow:hidden;
+display:block;
+transition:0.3s;
+box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
+
+.category-card img{
+width:100%;
+height:100%;
+object-fit:cover;          /* IMPORTANT FIX */
+transition:.4s;
+}
+
+/* 🔥 HOVER EFFECT */
+.category-card:hover{
+transform:translateY(-5px);
+box-shadow:0 15px 35px rgba(0,0,0,0.15);
+}
+
+.category-card:hover img{
+transform:scale(1.05);
+}
+
+/* 🔥 LABEL FIX */
+.cat-label{
+position:absolute;
+bottom:0;
+width:100%;
+background:rgba(0,0,0,.6);
+color:white;
+text-align:center;
+padding:8px;
+font-weight:600;
+font-size:14px;
+}   
+
+/* 🔥 FORCE SEARCH WRAPPER TO WORK (without removing your HTML mistake) */
+.search-wrapper{
+position:relative !important;
+display:block;
+}
+
+/* 🔥 MAKE SEARCH BAR POSITION CONTEXT */
+.search-bar-modern{
+display:flex;
+align-items:center;
+gap:12px;
+background:white;
+padding:14px 18px;
+border-radius:40px;
+box-shadow:0 20px 60px rgba(0,0,0,.18);
+width:70%;
+margin:auto;
+position:relative; /* IMPORTANT */
+}
+
+/* 🔥 FILTER POPUP (MAIN FIX) */
+.filter-panel-modern{
+display:none;
+position:absolute;
+bottom:60px;   /* 🔥 THIS IS THE KEY CHANGE */
+right:0;
+width:260px;
+background:white;
+padding:15px;
+border-radius:16px;
+box-shadow:0 20px 60px rgba(0,0,0,.25);
+z-index:9999;
+}
+
+/* SHOW */
+.filter-panel-modern.show{
+display:block;
+}
+
+/* 🔥 MODERN LOOK */
+.filter-panel-modern h6{
+margin-bottom:10px;
+font-weight:600;
+font-size:16px;
+}
+
+.filter-panel-modern select{
+width:100%;
+margin-bottom:12px;
+padding:10px;
+border-radius:10px;
+border:1px solid #e5e7eb;
+background:#f9fafb;
+}
+
+.apply-filter-btn{
+width:100%;
+background:#2563eb;
+color:white;
+border:none;
+padding:12px;
+border-radius:12px;
+font-weight:600;
+}
+
+/* 🔥 BUTTON LOOK */
+.filter-btn{
+background:#f1f5f9;
+border:none;
+padding:8px 12px;
+border-radius:12px;
+cursor:pointer;
+transition:0.2s;
+}
+
+.filter-btn:hover{
+background:#e2e8f0;
+}
+
+/* 🔥 ANIMATION */
+@keyframes fadeIn{
+from{
+opacity:0;
+transform:translateY(-10px);
+}
+to{
+opacity:1;
+transform:translateY(0);
+}
+}
+/* 🔥 FIX INPUT (REMOVE OLD BOX LOOK) */
+.search-input-modern{
+flex:1;
+border:none;
+outline:none;
+background:transparent;
+font-size:15px;
+padding:8px;
+}
+
+/* 🔥 REMOVE DEFAULT INPUT BORDER (IMPORTANT) */
+.search-input-modern:focus{
+outline:none;
+box-shadow:none;
+}
+
+/* 🔥 FIX SEARCH BUTTON (MODERN LOOK) */
+.search-submit{
+background:#2563eb;
+color:white;
+border:none;
+padding:10px 20px;
+border-radius:25px;
+font-weight:500;
+transition:0.3s;
+}
+
+.search-submit:hover{
+background:#1d4ed8;
+}
+
+/* 🔥 REMOVE UGLY DEFAULT BUTTON BORDER */
+button{
+border:none;
+outline:none;
+}
+
+/* 🔥 OPTIONAL: ICON SPACING */
+.search-bar-modern i{
+margin-left:5px;
+color:#6b7280;
+}
+
+/* 🔥 SMOOTH LOOK */
+.search-bar-modern{
+backdrop-filter: blur(10px);
+}
+/* 🔥 MODERN HERO BANNER SHAPE */
+
+.hero-wrapper{
+max-width:1200px;
+margin:40px auto;
+padding:0 15px;
+position:relative;
+}
+
+.hero-img{
+width:100%;
+height:380px;
+object-fit:cover;
+
+/* 💎 MODERN SHAPE */
+border-radius:28px;
+
+/* 💎 DEPTH */
+box-shadow:0 30px 80px rgba(0,0,0,0.25);
+
+/* 💎 SMOOTH EDGE */
+overflow:hidden;
+}
+
+/* 🔥 ADD GLASS OVERLAY */
+.hero-wrapper::before{
+content:"";
+position:absolute;
+top:0;
+left:0;
+width:100%;
+height:100%;
+border-radius:28px;
+
+/* subtle dark gradient */
+background:linear-gradient(
+to right,
+rgba(0,0,0,0.25),
+rgba(0,0,0,0.05)
+);
+
+pointer-events:none;
+z-index:2;
+}
+
+/* 🔥 MAKE CAROUSEL CLEAN */
+.carousel-inner{
+border-radius:28px;
+overflow:hidden;
+}
+
+/* 🔥 OPTIONAL: SOFT ZOOM EFFECT */
+.carousel-item.active .hero-img{
+transform:scale(1.03);
+transition:0.5s ease;
+}
+
+</style>
+
+
+<script>
+
+function toggleFilters(){
+document.getElementById("filterPanel").classList.toggle("show")
+}
+
+
+</script>
+<script>
+
+const searchInput = document.querySelector(".search-input-modern");
+const suggestionBox = document.getElementById("suggestionsBox");
+
+searchInput.addEventListener("input", function(){
+
+let query = this.value;
+
+if(query.length < 2){
+suggestionBox.style.display = "none";
+return;
+}
+
+fetch(`/search-suggestions?q=${query}`)
+.then(res => res.json())
+.then(data => {
+
+suggestionBox.innerHTML = "";
+
+if(data.length === 0){
+suggestionBox.style.display = "none";
+return;
+}
+
+data.forEach(item => {
+let div = document.createElement("div");
+div.classList.add("suggestion-item");
+div.innerText = item.name;
+
+div.onclick = () => {
+window.location.href = `/product/${item.id}`;
+};
+
+suggestionBox.appendChild(div);
+});
+
+suggestionBox.style.display = "block";
+
+});
+
+});
+
+document.addEventListener("click", function(e){
+if(!e.target.closest(".search-bar-modern")){
+suggestionBox.style.display = "none";
+}
+});
+
+</script>
+{% endblock %}

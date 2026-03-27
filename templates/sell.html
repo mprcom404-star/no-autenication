@@ -1,0 +1,483 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- HOMEPAGE STYLE BACKGROUND -->
+
+<div class="sell-bg"></div>
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+
+<div class="container py-5">
+
+<h2 class="text-center fw-bold mb-5">
+📚 Sell Your Study Material
+</h2>
+
+<!-- CATEGORY CARDS -->
+
+<div class="category-grid mb-5">
+
+<div class="category-card" onclick="selectCategory('Books')">
+<img src="{{ url_for('static', filename='category/books.jpg') }}">
+<span>Books</span>
+</div>
+
+<div class="category-card" onclick="selectCategory('Notes')">
+<img src="{{ url_for('static', filename='category/notes.jpg') }}">
+<span>Notes</span>
+</div>
+
+<div class="category-card" onclick="selectCategory('Equipment')">
+<img src="{{ url_for('static', filename='category/equipment.jpg') }}">
+<span>Equipment</span>
+</div>
+
+</div>
+
+<div class="sell-card">
+
+<form method="POST" enctype="multipart/form-data">
+
+<div class="row">
+
+<!-- PRODUCT NAME -->
+
+<div class="col-md-12 mb-3">
+
+<label class="form-label">Product Name</label>
+
+<input type="text"
+name="name"
+class="form-control modern-input"
+placeholder="Example: Engineering Mathematics Notes"
+required>
+
+</div>
+
+<!-- PRICE -->
+
+<div class="col-md-4 mb-3">
+
+<label class="form-label">Price (₹)</label>
+
+<input type="number"
+name="price"
+id="priceInput"
+class="form-control modern-input"
+placeholder="Enter price"
+required>
+
+</div>
+
+<!-- CATEGORY SELECT -->
+
+<div class="col-md-4 mb-3">
+
+<label class="form-label">Select Category</label>
+
+<select name="category"
+id="categorySelect"
+class="form-control modern-input"
+required>
+
+<option value="" disabled selected>Select Category</option>
+
+{% for c in categories %}
+<option value="{{ c.id }}">{{ c.name }}</option>
+{% endfor %}
+
+</select>
+
+</div>
+
+<!-- NEW CATEGORY -->
+
+<div class="col-md-4 mb-3">
+
+<label class="form-label">Add New Category</label>
+
+<input type="text"
+name="new_category"
+class="form-control modern-input">
+
+</div>
+
+<div class="col-md-4 mb-3" id="categoryImageBox" style="display:none;">
+
+<label class="form-label">Category Image</label>
+
+<input type="file"
+name="category_image"
+class="form-control modern-input"
+accept="image/*">
+
+</div>
+
+<!-- DESCRIPTION -->
+
+<div class="col-md-12 mb-3">
+
+<label class="form-label">Description</label>
+
+<textarea name="description"
+class="form-control modern-input"
+rows="4"
+placeholder="Describe the material"></textarea>
+
+</div>
+
+<!-- DRAG DROP IMAGE UPLOAD -->
+
+<div class="col-md-12 mb-4">
+
+<label class="form-label">Upload Product Images</label>
+
+<div class="upload-box"
+id="uploadBox">
+
+<p>Drag & Drop Images Here</p>
+<p class="small text-muted">or click to upload</p>
+
+<input type="file"
+name="images"
+multiple
+accept="image/*"
+id="imageInput"
+hidden>
+
+</div>
+
+<div class="image-preview mt-3"
+id="previewContainer"></div>
+
+</div>
+
+<!-- LIVE PRICE PREVIEW -->
+
+<div class="col-md-12 mb-4">
+
+<div class="price-preview">
+
+Estimated Listing Price
+
+<div class="preview-value">
+₹ <span id="pricePreview">0</span>
+</div>
+
+</div>
+
+</div>
+
+<div class="col-md-12">
+
+<button class="btn btn-success btn-lg w-100 sell-btn">
+Post Product
+</button>
+
+</div>
+
+</div>
+
+</form>
+
+</div>
+
+</div>
+
+<style>
+
+/* BACKGROUND */
+
+.sell-bg{
+position:fixed;
+inset:0;
+background:linear-gradient(135deg,#eef2ff,#f8fafc);
+z-index:-5;
+}
+
+.blob{
+position:fixed;
+width:420px;
+height:420px;
+filter:blur(90px);
+opacity:.6;
+z-index:-4;
+}
+
+.blob1{background:#6366f1;top:-120px;left:-120px;}
+.blob2{background:#06b6d4;bottom:-120px;right:-120px;}
+.blob3{background:#22c55e;top:40%;left:60%;}
+
+
+/* CATEGORY GRID */
+
+.category-grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:25px;
+}
+
+.category-card{
+background:white;
+border-radius:16px;
+overflow:hidden;
+cursor:pointer;
+text-align:center;
+box-shadow:0 15px 40px rgba(0,0,0,.15);
+transition:.25s;
+}
+
+.category-card img{
+width:100%;
+height:160px;
+object-fit:cover;
+}
+
+.category-card span{
+display:block;
+padding:12px;
+font-weight:600;
+}
+
+.category-card:hover{
+transform:translateY(-6px);
+}
+
+
+/* SELL CARD */
+
+.sell-card{
+background:rgba(255,255,255,0.92);
+border-radius:20px;
+padding:35px;
+box-shadow:0 25px 50px rgba(0,0,0,.15);
+backdrop-filter:blur(10px);
+}
+
+
+/* INPUT */
+
+.modern-input{
+border-radius:10px;
+padding:12px;
+}
+
+
+/* DRAG DROP */
+
+.upload-box{
+border:2px dashed #ccc;
+padding:40px;
+text-align:center;
+border-radius:12px;
+cursor:pointer;
+background:#fafafa;
+}
+
+.upload-box:hover{
+border-color:#2563eb;
+background:#f1f5ff;
+}
+
+
+/* IMAGE PREVIEW */
+
+.image-preview{
+display:flex;
+flex-wrap:wrap;
+gap:12px;
+}
+
+.image-preview img{
+width:120px;
+height:120px;
+object-fit:cover;
+border-radius:10px;
+box-shadow:0 8px 20px rgba(0,0,0,.15);
+}
+
+
+/* PRICE PREVIEW */
+
+.price-preview{
+background:#eef2ff;
+padding:20px;
+border-radius:12px;
+text-align:center;
+}
+
+.preview-value{
+font-size:28px;
+font-weight:700;
+color:#16a34a;
+}
+
+
+/* BUTTON */
+
+.sell-btn{
+font-weight:600;
+border-radius:12px;
+}
+
+</style>
+
+<script>
+
+
+function categoryExists(name){
+    name = name.toLowerCase().trim();
+
+    for(let opt of categorySelect.options){
+        if(opt.text.toLowerCase().trim() === name){
+            return opt.value;
+        }
+    }
+
+    return null;
+}
+
+const newCategoryInput = document.querySelector("input[name='new_category']");
+const categorySelect = document.getElementById("categorySelect");
+const imageBox = document.getElementById("categoryImageBox");
+
+// 🔥 SHOW IMAGE INPUT ONLY WHEN TYPING
+newCategoryInput.addEventListener("input", function(){
+    if(this.value.trim() !== ""){
+        imageBox.style.display = "block";
+    } else {
+        imageBox.style.display = "none";
+    }
+});
+
+// 🔥 ADD CATEGORY WITH IMAGE
+async function addCategoryLive(name){
+
+    if (!name) return;
+
+// 🚫 PREVENT DUPLICATE
+const existingId = categoryExists(name);
+
+if(existingId){
+    categorySelect.value = existingId;
+    alert("Category already exists!");
+    return;
+}
+
+    try {
+
+        const formData = new FormData();
+        formData.append("name", name);
+
+        const imageInput = document.querySelector("input[name='category_image']");
+        if(imageInput && imageInput.files.length > 0){
+            formData.append("category_image", imageInput.files[0]);
+        }
+
+        const res = await fetch("/add-category", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await res.json();
+
+        // 🔁 CHECK IF EXISTS
+        let exists = false;
+        for(let opt of categorySelect.options){
+            if(opt.value == data.id){
+                exists = true;
+                categorySelect.value = data.id;
+            }
+        }
+
+        // ➕ ADD NEW OPTION
+        if(!exists){
+            let option = document.createElement("option");
+            option.value = data.id;
+            option.text = data.name;
+
+            categorySelect.appendChild(option);
+            categorySelect.value = data.id;
+        }
+
+        // 🔄 RESET INPUTS
+       
+
+    } catch (err) {
+        console.error("Category add failed:", err);
+    }
+}
+
+
+
+// 🔥 ENTER KEY SUPPORT
+newCategoryInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+        e.preventDefault();
+        addCategoryLive(this.value.trim());
+    }
+});
+
+</script>
+<script>
+
+// ADD THIS BELOW YOUR EXISTING CODE
+
+const uploadBox = document.getElementById("uploadBox");
+const input = document.getElementById("imageInput");
+
+// CLICK TO OPEN FILE
+uploadBox.onclick = () => input.click();
+
+// DRAG OVER
+uploadBox.addEventListener("dragover", e => {
+    e.preventDefault();
+});
+
+// 🔥 DROP FIX (IMPORTANT)
+uploadBox.addEventListener("drop", e => {
+    e.preventDefault();
+
+    const dt = new DataTransfer();
+
+    for (let file of e.dataTransfer.files) {
+        dt.items.add(file);
+    }
+
+    input.files = dt.files;
+
+    previewImages();
+});
+
+</script>
+<script>
+
+// PREVIEW FUNCTION
+input.addEventListener("change", previewImages);
+
+function previewImages(){
+
+    const container = document.getElementById("previewContainer");
+    container.innerHTML = "";
+
+    const files = input.files;
+
+    for(let file of files){
+
+        const reader = new FileReader();
+
+        reader.onload = e => {
+
+            const img = document.createElement("img");
+            img.src = e.target.result;
+
+            container.appendChild(img);
+        };
+
+        reader.readAsDataURL(file);
+    }
+}
+
+</script>
+{% endblock %}

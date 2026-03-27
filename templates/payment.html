@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+
+<title>Payment | EDU MARKET</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+
+/* BACKGROUND */
+
+body{
+background:linear-gradient(135deg,#eef2ff,#f8fafc);
+font-family:'Segoe UI',sans-serif;
+}
+
+/* HOMEPAGE BLOBS */
+
+.blob{
+position:fixed;
+width:420px;
+height:420px;
+filter:blur(90px);
+opacity:.6;
+z-index:-1;
+}
+
+.blob1{background:#6366f1;top:-120px;left:-120px;}
+.blob2{background:#06b6d4;bottom:-120px;right:-120px;}
+.blob3{background:#22c55e;top:40%;left:60%;}
+
+
+/* PAGE CONTAINER */
+
+.payment-container{
+max-width:1100px;
+margin:auto;
+padding:60px 20px;
+}
+
+
+/* SUMMARY CARD */
+
+.summary-card{
+background:white;
+border-radius:18px;
+padding:25px;
+box-shadow:0 20px 45px rgba(0,0,0,0.1);
+}
+
+
+/* GATEWAY CARD */
+
+.gateway-card{
+background:white;
+border-radius:18px;
+padding:35px;
+box-shadow:0 20px 50px rgba(0,0,0,0.12);
+}
+
+
+.gateway{
+font-size:13px;
+color:#6b7280;
+text-align:center;
+margin-bottom:10px;
+}
+
+.price{
+font-size:30px;
+font-weight:700;
+color:#16a34a;
+margin-bottom:20px;
+text-align:center;
+}
+
+.pay-btn{
+border-radius:10px;
+padding:12px;
+font-weight:600;
+width:100%;
+}
+
+.secure{
+font-size:13px;
+color:#6b7280;
+margin-top:15px;
+text-align:center;
+}
+
+.offer-box{
+background:#f8fafc;
+border-radius:10px;
+padding:10px;
+font-size:13px;
+margin-bottom:15px;
+}
+
+.card-icons img{
+width:35px;
+margin-right:5px;
+}
+
+.item-row{
+display:flex;
+align-items:center;
+margin-bottom:15px;
+}
+
+.item-row img{
+width:60px;
+border-radius:8px;
+margin-right:10px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+
+<div class="payment-container">
+
+<div class="row g-4">
+
+<!-- ORDER SUMMARY -->
+
+<div class="col-md-6">
+
+<div class="summary-card">
+
+<h4 class="mb-4">Order Summary</h4>
+
+{% for item in items %}
+
+<div class="item-row">
+
+{% if item.product.images %} <img src="{{ url_for('static', filename='uploads/' + item.product.images[0].image) }}">
+{% else %} <img src="{{ url_for('static', filename='uploads/noimage.png') }}">
+{% endif %}
+
+<div>
+
+<b>{{ item.product.name }}</b><br>
+
+<span class="text-muted">
+₹{{ item.product.price }} × {{ item.quantity }}
+</span>
+
+<br>
+
+<b>₹{{ item.total }}</b>
+
+</div>
+
+</div>
+
+{% endfor %}
+
+<hr>
+
+<div class="d-flex justify-content-between mb-2">
+<span>Subtotal</span>
+<span>₹{{ subtotal }}</span>
+</div>
+
+{% if discount > 0 %}
+
+<div class="d-flex justify-content-between text-success">
+<span>Coupon ({{ applied_coupon }})</span>
+<span>-₹{{ discount }}</span>
+</div>
+
+{% endif %}
+
+<div class="d-flex justify-content-between mt-2">
+<span>Platform Fee ({{ platform_fee_percent }}%)</span>
+<span>₹{{ platform_fee }}</span>
+</div>
+
+<hr>
+
+<div class="d-flex justify-content-between fw-bold">
+<span>Total</span>
+<span>₹{{ total }}</span>
+</div>
+
+<!-- OFFERS -->
+
+{% if coupons %}
+
+<div class="offer-box mt-3">
+
+<b>Available Offers</b>
+
+<ul class="mb-0">
+
+{% for c in coupons %}
+
+<li>
+<b>{{ c.code }}</b> – {{ c.discount }}% OFF
+{% if c.min_amount %}
+(Min ₹{{ c.min_amount }})
+{% endif %}
+</li>
+
+{% endfor %}
+
+</ul>
+
+</div>
+
+{% endif %}
+
+</div>
+
+</div>
+
+<!-- PAYMENT GATEWAY -->
+
+<div class="col-md-6">
+
+<div class="gateway-card">
+
+<div class="gateway">
+🔐 EDU MARKET PAYMENT GATEWAY
+</div>
+
+<h4 class="text-center mb-3">Secure Checkout</h4>
+
+<div class="price">₹{{ total }}</div>
+
+<ul class="nav nav-tabs mb-3">
+
+<li class="nav-item">
+<button class="nav-link active" data-bs-toggle="tab" data-bs-target="#upi">UPI</button>
+</li>
+
+<li class="nav-item">
+<button class="nav-link" data-bs-toggle="tab" data-bs-target="#card">Card</button>
+</li>
+
+<li class="nav-item">
+<button class="nav-link" data-bs-toggle="tab" data-bs-target="#cod">COD</button>
+</li>
+
+</ul>
+
+<div class="tab-content">
+
+<!-- UPI -->
+
+<div class="tab-pane fade show active" id="upi">
+
+<form method="POST" action="/payment-success">
+
+<label class="mb-2">UPI ID</label>
+
+<input
+class="form-control mb-3"
+name="upi"
+placeholder="example@upi"
+pattern="[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z]{2,64}"
+required>
+
+<button name="method" value="UPI" class="btn btn-success pay-btn">
+Pay via UPI
+</button>
+
+</form>
+
+</div>
+
+<!-- CARD -->
+
+<div class="tab-pane fade" id="card">
+
+<form method="POST" action="/payment-success">
+
+<label class="mb-2">Card Number</label>
+
+<input
+class="form-control mb-3"
+name="card_number"
+placeholder="1234 5678 9012 3456"
+maxlength="19"
+pattern="[0-9\s]{16,19}"
+required>
+
+<div class="card-icons mb-2">
+<img src="https://img.icons8.com/color/48/visa.png">
+<img src="https://img.icons8.com/color/48/mastercard.png">
+<img src="https://img.icons8.com/color/48/rupay.png">
+</div>
+
+<div class="row">
+
+<div class="col-md-6">
+
+<label class="mb-1">Expiry</label>
+
+<input
+class="form-control mb-3"
+name="expiry"
+placeholder="MM/YY"
+pattern="(0[1-9]|1[0-2])\/?([0-9]{2})"
+required>
+
+</div>
+
+<div class="col-md-6">
+
+<label class="mb-1">CVV</label>
+
+<input
+class="form-control mb-3"
+name="cvv"
+type="password"
+maxlength="4"
+pattern="[0-9]{3,4}"
+required>
+
+</div>
+
+</div>
+
+<button name="method" value="CARD" class="btn btn-primary pay-btn">
+Pay with Card
+</button>
+
+</form>
+
+</div>
+
+<!-- COD -->
+
+<div class="tab-pane fade" id="cod">
+
+<form method="POST" action="/payment-success">
+
+<p class="text-muted mb-3">
+You will pay when the item is delivered.
+</p>
+
+<label class="mb-2">Contact Phone</label>
+
+<input
+class="form-control mb-3"
+name="cod_phone"
+pattern="[0-9]{10}"
+maxlength="10"
+required>
+
+<button name="method" value="COD" class="btn btn-dark pay-btn">
+Confirm Order (COD)
+</button>
+
+</form>
+
+</div>
+
+</div>
+
+<p class="secure">
+🔒 All transactions are secured with EDU MARKET encryption
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+/* CARD NUMBER FORMAT */
+
+document.querySelectorAll('input[name="card_number"]').forEach(function(el){
+
+el.addEventListener("input",function(){
+
+let value=this.value.replace(/\D/g,'')
+
+value=value.replace(/(.{4})/g,'$1 ').trim()
+
+this.value=value
+
+})
+
+})
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,32 @@
+<h2>Chat Requests</h2>
+
+<table border="1">
+<tr>
+<th>ID</th>
+<th>Order/Product</th>
+<th>Sender</th>
+<th>Receiver</th>
+<th>Reason</th>
+<th>Status</th>
+</tr>
+
+{% for r in requests %}
+<tr>
+<td>{{ r.id }}</td>
+
+<td>
+{% if r.order_id %}
+Order #{{ r.order_id }}
+{% elif r.product_id %}
+Product #{{ r.product_id }}
+{% endif %}
+</td>
+
+<td>{{ r.sender_id }}</td>
+<td>{{ r.receiver_id }}</td>
+<td>{{ r.reason }}</td>
+<td>{{ r.status }}</td>
+
+</tr>
+{% endfor %}
+</table>

@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<title>Create Account - EduMarket</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+
+/* ===== BACKGROUND ===== */
+
+body{
+height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+font-family:Segoe UI;
+
+background:linear-gradient(-45deg,#eef4ff,#eaf6ff,#f8fbff,#e9f0ff);
+background-size:400% 400%;
+animation:gradientMove 14s ease infinite;
+overflow:hidden;
+}
+
+@keyframes gradientMove{
+0%{background-position:0% 50%}
+50%{background-position:100% 50%}
+100%{background-position:0% 50%}
+}
+
+/* floating light */
+
+body::before,
+body::after{
+content:"";
+position:absolute;
+width:450px;
+height:450px;
+border-radius:50%;
+filter:blur(120px);
+opacity:.35;
+z-index:0;
+animation:blobMove 18s infinite alternate ease-in-out;
+}
+
+body::before{
+background:#60a5fa;
+top:-120px;
+left:-120px;
+}
+
+body::after{
+background:#34d399;
+bottom:-120px;
+right:-120px;
+}
+
+@keyframes blobMove{
+from{transform:translate(0,0)}
+to{transform:translate(60px,-40px)}
+}
+
+
+/* ===== MAIN CARD ===== */
+
+.register-card{
+width:1000px;
+border-radius:20px;
+overflow:hidden;
+
+background:rgba(255,255,255,.65);
+backdrop-filter:blur(18px);
+
+box-shadow:0 30px 80px rgba(0,0,0,.15);
+
+position:relative;
+z-index:2;
+}
+
+
+/* ===== PROGRESS ===== */
+
+.progress-container{
+display:flex;
+justify-content:space-between;
+padding:25px 40px;
+border-bottom:1px solid rgba(0,0,0,.05);
+}
+
+.step{
+flex:1;
+text-align:center;
+font-size:14px;
+font-weight:600;
+color:#94a3b8;
+}
+
+.step::before{
+content:"";
+display:block;
+width:28px;
+height:28px;
+border-radius:50%;
+background:#cbd5f5;
+margin:auto;
+margin-bottom:6px;
+}
+
+.step.active{
+color:#2563eb;
+}
+
+.step.active::before{
+background:#2563eb;
+}
+
+
+/* ===== PANELS ===== */
+
+.left-panel{
+padding:40px;
+background:#f8fafc;
+}
+
+.right-panel{
+padding:40px;
+background:linear-gradient(135deg,#4f46e5,#6366f1);
+color:white;
+}
+
+
+/* ===== AVATAR ===== */
+
+.avatar-letter{
+width:70px;
+height:70px;
+border-radius:50%;
+background:linear-gradient(135deg,#3b82f6,#6366f1);
+color:white;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:26px;
+font-weight:bold;
+margin-bottom:18px;
+}
+
+
+/* ===== INPUTS ===== */
+
+.form-control{
+border-radius:12px;
+padding:11px 14px;
+margin-bottom:12px;
+border:none;
+box-shadow:0 3px 10px rgba(0,0,0,.06);
+}
+
+.right-panel .form-control{
+background:rgba(255,255,255,.2);
+color:white;
+box-shadow:none;
+}
+
+.right-panel .form-control::placeholder{
+color:#e5e7eb;
+}
+
+
+/* ===== BUTTON ===== */
+
+.register-btn{
+background:#22c55e;
+border:none;
+padding:13px;
+border-radius:12px;
+color:white;
+font-weight:600;
+width:100%;
+margin-top:10px;
+transition:.25s;
+}
+
+.register-btn:hover{
+background:#16a34a;
+transform:translateY(-2px);
+}
+
+
+/* ===== PASSWORD STRENGTH ===== */
+
+.progress{
+height:6px;
+margin-top:6px;
+border-radius:10px;
+}
+
+
+/* ===== SELLER BANK ===== */
+
+.bank-section{
+display:none;
+background:#eef2ff;
+padding:15px;
+border-radius:12px;
+margin-top:12px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="register-card">
+
+<div class="progress-container">
+
+<div class="step active" id="step1">Account</div>
+<div class="step" id="step2">Contact</div>
+<div class="step" id="step3">Security</div>
+<div class="step" id="step4">Finish</div>
+
+</div>
+<form method="POST" enctype="multipart/form-data">
+
+<div class="row g-0">
+
+<!-- LEFT PANEL -->
+
+<div class="col-md-6 left-panel">
+
+<div class="avatar-letter" id="avatarLetter">?</div>
+
+<h4 class="mb-3">General Information</h4>
+<input type="text" name="first_name" id="firstName"
+class="form-control"
+placeholder="First Name"
+required pattern="[A-Za-z]{2,}">
+<input type="text" name="last_name" class="form-control" placeholder="Last Name" required>
+
+<input type="email" name="email" class="form-control"
+placeholder="Email Address"
+required
+pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$">
+
+<small id="emailError" style="color:red; display:none;">
+    Email already exists
+</small>
+
+<div id="loginSuggestion" style="display:none; margin-top:5px;">
+    <a href="/login" style="color:#2563eb;">Already have an account? Login</a>
+</div>
+
+<label>Profile Avatar</label> <input type="file" name="avatar" class="form-control">
+
+<select name="role" id="role" class="form-control" onchange="toggleSeller()">
+<option value="buyer">Buyer Account</option>
+<option value="seller">Seller Account</option>
+</select>
+
+<div class="bank-section" id="bankSection">
+
+<h6>Seller Bank Details</h6>
+
+<input type="text" name="account_name" class="form-control" placeholder="Account Holder Name">
+
+<input type="text" name="account_number" class="form-control" placeholder="Account Number">
+<input type="text" name="ifsc"
+class="form-control"
+placeholder="IFSC Code"
+pattern="[A-Z]{4}0[A-Z0-9]{6}">
+
+</div>
+
+</div>
+
+<!-- RIGHT PANEL -->
+
+<div class="col-md-6 right-panel">
+
+<h4 class="mb-3">Contact Details</h4>
+
+<select name="isd" class="form-control">
+<option value="+91">🇮🇳 +91 India</option>
+<option value="+971">🇦🇪 +971 UAE</option>
+<option value="+94">🇱🇰 +94 Sri Lanka</option>
+<option value="+880">🇧🇩 +880 Bangladesh</option>
+<option value="+977">🇳🇵 +977 Nepal</option>
+</select>
+
+<input type="text" name="phone"
+class="form-control"
+placeholder="Phone Number"
+required pattern="[0-9]{10}" maxlength="10">
+
+<select name="country" class="form-control">
+<option>India</option>
+<option>Sri Lanka</option>
+<option>Bangladesh</option>
+<option>Nepal</option>
+<option>UAE</option>
+</select>
+
+<select name="state" class="form-control">
+<option>Kerala</option>
+<option>Tamil Nadu</option>
+<option>Karnataka</option>
+<option>Maharashtra</option>
+<option>Delhi</option>
+<option>Gujarat</option>
+<option>Punjab</option>
+<option>Rajasthan</option>
+<option>West Bengal</option>
+</select>
+
+<input type="text" name="city" class="form-control" placeholder="City">
+
+<textarea name="address" class="form-control"
+placeholder="Full Address"
+required
+minlength="10"
+maxlength="200"></textarea>
+
+<input type="password" id="password" name="password"
+class="form-control"
+placeholder="Password"
+required minlength="8">
+<input type="password" id="confirmPassword"
+class="form-control"
+placeholder="Confirm Password"
+required>
+
+<small id="confirmError" style="color:red; display:none;">
+Passwords do not match
+</small>
+<small id="passError" style="color:red; display:none;">
+Weak password
+</small>
+
+<div class="progress">
+<div id="strengthBar" class="progress-bar"></div>
+</div>
+
+<button type="submit" id="registerBtn" class="register-btn">Register</button>
+
+</div>
+
+</div>
+
+</form>
+
+</div>
+<script>
+
+/* ================================
+   GLOBAL ELEMENTS (TOP FIRST)
+================================ */
+const password = document.getElementById("password");
+const confirmPassword = document.getElementById("confirmPassword");
+const registerBtn = document.getElementById("registerBtn");
+const confirmError = document.getElementById("confirmError");
+const passError = document.getElementById("passError");
+
+/* ================================
+   PASSWORD MATCH
+================================ */
+if (password && confirmPassword) {
+
+    function validatePasswordMatch() {
+        if (confirmPassword.value !== password.value) {
+            confirmPassword.style.border = "2px solid red";
+            confirmError.style.display = "block";
+            registerBtn.disabled = true;
+        } else {
+            confirmPassword.style.border = "2px solid green";
+            confirmError.style.display = "none";
+            registerBtn.disabled = false;
+        }
+    }
+
+    confirmPassword.addEventListener("input", validatePasswordMatch);
+    password.addEventListener("input", validatePasswordMatch);
+}
+
+/* ================================
+   PASSWORD STRENGTH
+================================ */
+const bar = document.getElementById("strengthBar");
+
+if (password && bar) {
+    password.addEventListener("input", function () {
+
+        let val = password.value;
+        let strength = 0;
+
+        if (val.length > 5) strength += 25;
+        if (val.match(/[A-Z]/)) strength += 25;
+        if (val.match(/[0-9]/)) strength += 25;
+        if (val.match(/[@$!%*?&]/)) strength += 25;
+
+        bar.style.width = strength + "%";
+
+        if (strength < 40){
+            bar.className = "progress-bar bg-danger";
+            passError.style.display = "block";
+        }
+        else if (strength < 75){
+            bar.className = "progress-bar bg-warning";
+            passError.style.display = "none";
+        }
+        else{
+            bar.className = "progress-bar bg-success";
+            passError.style.display = "none";
+        }
+
+    });
+}
+
+/* ================================
+   AVATAR LETTER
+================================ */
+const firstName = document.getElementById("firstName");
+const avatarLetter = document.getElementById("avatarLetter");
+
+if (firstName && avatarLetter) {
+    firstName.addEventListener("input", function () {
+        avatarLetter.textContent =
+            firstName.value.charAt(0).toUpperCase() || "?";
+    });
+}
+
+/* ================================
+   SELLER TOGGLE
+================================ */
+function toggleSeller() {
+    const role = document.getElementById("role").value;
+    const bank = document.getElementById("bankSection");
+    bank.style.display = role === "seller" ? "block" : "none";
+}
+
+/* ================================
+   STEP PROGRESS
+================================ */
+const steps = [
+    document.getElementById("step1"),
+    document.getElementById("step2"),
+    document.getElementById("step3"),
+    document.getElementById("step4")
+];
+
+const firstNameInput = document.getElementById("firstName");
+const phoneInput = document.querySelector("input[name='phone']");
+
+function updateSteps(){
+
+    if(firstNameInput.value.length > 1){
+        steps[0].classList.add("active");
+    }
+
+    if(phoneInput.value.length === 10){
+        steps[1].classList.add("active");
+    }
+
+    if(password.value.length >= 8){
+        steps[2].classList.add("active");
+    }
+
+    if(password.value.length >= 8 && confirmPassword.value === password.value){
+        steps[3].classList.add("active");
+    }
+}
+
+firstNameInput.addEventListener("input", updateSteps);
+phoneInput.addEventListener("input", updateSteps);
+password.addEventListener("input", updateSteps);
+confirmPassword.addEventListener("input", updateSteps);
+
+/* ================================
+   FIELD VALIDATIONS
+================================ */
+
+// First Name
+firstName.addEventListener("input", function () {
+    this.value = this.value.replace(/[^a-zA-Z]/g, "");
+});
+
+// Last Name
+document.querySelector("input[name='last_name']")
+.addEventListener("input", function () {
+    this.value = this.value.replace(/[^a-zA-Z]/g, "");
+});
+
+// Phone
+phoneInput.addEventListener("input", function () {
+    this.value = this.value.replace(/[^0-9]/g, "").slice(0, 10);
+});
+
+// Email
+const emailField = document.querySelector("input[name='email']");
+emailField.addEventListener("input", function () {
+    this.value = this.value.toLowerCase();
+});
+
+/* ================================
+   EMAIL CHECK + MODAL
+================================ */
+const errorText = document.getElementById("emailError");
+const loginSuggestion = document.getElementById("loginSuggestion");
+
+let timeout;
+
+emailField.addEventListener("input", function () {
+
+    clearTimeout(timeout);
+
+    const email = this.value.trim();
+
+    if (email.length < 5) {
+        errorText.style.display = "none";
+        loginSuggestion.style.display = "none";
+        registerBtn.disabled = false;
+        registerBtn.style.opacity = "1";
+        return;
+    }
+
+    timeout = setTimeout(async () => {
+
+        try {
+            const res = await fetch(`/check-email?email=${email}`);
+            const data = await res.json();
+
+            if (data.exists) {
+                errorText.style.display = "block";
+                loginSuggestion.style.display = "block";
+
+                registerBtn.disabled = true;
+                registerBtn.style.opacity = "0.6";
+
+                showModal();
+            } else {
+                errorText.style.display = "none";
+                loginSuggestion.style.display = "none";
+
+                registerBtn.disabled = false;
+                registerBtn.style.opacity = "1";
+            }
+
+        } catch (err) {
+            console.error("Email check failed:", err);
+        }
+
+    }, 400);
+});
+
+/* ================================
+   MODAL FUNCTIONS
+================================ */
+function showModal(){
+    document.getElementById("emailModal").style.display = "flex";
+}
+
+function closeModal(){
+    document.getElementById("emailModal").style.display = "none";
+}
+
+</script>
+<div id="emailModal" style="
+display:none;
+position:fixed;
+top:0;left:0;width:100%;height:100%;
+background:rgba(0,0,0,0.6);
+backdrop-filter:blur(6px);
+align-items:center;
+justify-content:center;
+z-index:9999;
+animation:fadeIn 0.3s ease;
+">
+
+<div style="
+background:white;
+padding:30px;
+border-radius:16px;
+text-align:center;
+width:340px;
+box-shadow:0 20px 40px rgba(0,0,0,0.2);
+animation:scaleIn 0.3s ease;
+">
+
+<!-- ICON -->
+<div style="
+font-size:40px;
+margin-bottom:10px;
+">⚠️</div>
+
+<h5 style="font-weight:600;">Email Already Registered</h5>
+
+<p style="color:#64748b; font-size:14px;">
+Looks like this email is already in use.<br>
+Try logging into your account.
+</p>
+
+<!-- BUTTONS -->
+<div style="margin-top:15px;">
+<a href="/login" class="btn btn-primary" style="margin-right:8px;">
+Login
+</a>
+
+<button onclick="closeModal()" class="btn btn-outline-secondary">
+Cancel
+</button>
+</div>
+
+<!-- SUPPORT INFO -->
+<div style="
+margin-top:20px;
+font-size:12px;
+color:#94a3b8;
+line-height:1.6;
+">
+
+Need help?<br>
+📧 mprcom404@gmail.com<br>
+📞 +91 7012425024
+
+</div>
+
+</div>
+</div>
+</body>
+</html>
+

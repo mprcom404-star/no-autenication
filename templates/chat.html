@@ -1,0 +1,444 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- HOMEPAGE BACKGROUND -->
+
+<div class="bg-gradient-layer"></div>
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+
+<div class="container py-5">
+
+<div class="chat-wrapper">
+
+<div class="chat-card">
+
+<!-- HEADER -->
+
+<div class="chat-header">
+
+<div class="chat-user">
+
+<div class="avatar">
+{{ other_user.name[0] }}
+</div>
+
+<div>
+
+<h6 class="mb-0">{{ other_user.name }}</h6>
+
+<small id="typingStatus" class="typing-status"></small>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- CHAT MESSAGES -->
+
+<div id="chatBox" class="chat-box">
+
+{% for m in messages %}
+
+<div class="msg-row {% if m.sender_id == my_id %}me{% else %}them{% endif %}">
+
+<div class="bubble">
+
+{{ m.message }}
+
+<div class="msg-meta">
+
+<span class="msg-time">
+{{ m.timestamp.strftime("%H:%M") if m.timestamp else "" }}
+</span>
+
+{% if m.sender_id == my_id %} <span class="msg-status" id="status-{{m.id}}">
+{% if m.read %}✔✔{% else %}✔{% endif %} </span>
+{% endif %}
+
+</div>
+
+</div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+<!-- INPUT -->
+
+<div class="chat-input">
+
+<input id="messageInput"
+class="form-control message-input"
+placeholder="Type a message...">
+
+<button class="send-btn"
+onclick="sendMessage()">
+
+<i class="bi bi-send-fill"></i>
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<style>
+
+/* BACKGROUND (same as homepage) */
+
+.bg-gradient-layer{
+position:fixed;
+inset:0;
+background:linear-gradient(135deg,#eef2ff,#f8fafc);
+z-index:-5;
+}
+
+.blob{
+position:fixed;
+width:420px;
+height:420px;
+filter:blur(90px);
+opacity:.6;
+z-index:-4;
+}
+
+.blob1{background:#6366f1;top:-120px;left:-120px;}
+.blob2{background:#06b6d4;bottom:-120px;right:-120px;}
+.blob3{background:#22c55e;top:40%;left:60%;}
+
+
+/* CHAT WRAPPER */
+
+.chat-wrapper{
+max-width:750px;
+margin:auto;
+}
+
+
+/* GLASS CHAT CARD */
+
+.chat-card{
+background:rgba(255,255,255,0.85);
+backdrop-filter:blur(12px);
+border-radius:18px;
+overflow:hidden;
+box-shadow:0 25px 60px rgba(0,0,0,0.15);
+}
+
+
+/* HEADER */
+
+.chat-header{
+background:linear-gradient(135deg,#2563eb,#4f46e5);
+padding:16px;
+color:white;
+display:flex;
+align-items:center;
+}
+
+.chat-user{
+display:flex;
+align-items:center;
+gap:12px;
+}
+
+.avatar{
+width:42px;
+height:42px;
+border-radius:50%;
+background:white;
+color:#2563eb;
+display:flex;
+align-items:center;
+justify-content:center;
+font-weight:700;
+}
+
+.typing-status{
+font-size:12px;
+opacity:0.9;
+}
+
+
+/* CHAT AREA */
+
+.chat-box{
+height:430px;
+overflow-y:auto;
+padding:22px;
+background:#f9fafb;
+display:flex;
+flex-direction:column;
+gap:14px;
+}
+
+
+/* MESSAGE ROW */
+
+.msg-row{
+display:flex;
+}
+
+.msg-row.me{
+justify-content:flex-end;
+}
+
+.msg-row.them{
+justify-content:flex-start;
+}
+
+
+/* BUBBLES */
+
+.bubble{
+max-width:65%;
+padding:10px 14px;
+border-radius:14px;
+font-size:14px;
+position:relative;
+animation:fadeIn .2s ease;
+}
+
+.msg-row.me .bubble{
+background:#2563eb;
+color:white;
+border-bottom-right-radius:4px;
+}
+
+.msg-row.them .bubble{
+background:#e5e7eb;
+border-bottom-left-radius:4px;
+}
+
+
+/* MESSAGE META */
+
+.msg-meta{
+display:flex;
+gap:6px;
+justify-content:flex-end;
+font-size:10px;
+margin-top:4px;
+opacity:.7;
+}
+
+.msg-status{
+font-size:11px;
+}
+
+
+/* INPUT */
+
+.chat-input{
+display:flex;
+gap:10px;
+padding:14px;
+border-top:1px solid #eee;
+background:white;
+}
+
+.message-input{
+border-radius:30px;
+padding:10px 16px;
+}
+
+.send-btn{
+width:44px;
+height:44px;
+border-radius:50%;
+border:none;
+background:#2563eb;
+color:white;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:18px;
+transition:.2s;
+}
+
+.send-btn:hover{
+background:#1d4ed8;
+transform:scale(1.05);
+}
+
+
+/* ANIMATION */
+
+@keyframes fadeIn{
+from{
+opacity:0;
+transform:translateY(6px);
+}
+to{
+opacity:1;
+}
+}
+
+</style>
+
+<script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+
+<script>
+
+const socket = io()
+
+const sender = {{ my_id }}
+const receiver = {{ other_user.id }}
+
+const input = document.getElementById("messageInput")
+const typingStatus = document.getElementById("typingStatus")
+const chatBox = document.getElementById("chatBox")
+
+socket.emit("join",{user_id:sender})
+
+/* SEND MESSAGE */
+
+function sendMessage(){
+
+let msg = input.value
+
+if(msg.trim()==="") return
+
+addMessage(msg,true)
+
+socket.emit("send_message",{
+sender:sender,
+receiver:receiver,
+message:msg
+})
+
+input.value=""
+
+socket.emit("stop_typing",{sender:sender,receiver:receiver})
+
+}
+
+
+/* ENTER KEY SEND */
+
+input.addEventListener("keydown",function(e){
+
+if(e.key==="Enter"){
+e.preventDefault()
+sendMessage()
+}
+
+})
+
+
+/* TYPING INDICATOR */
+
+let typingTimer
+
+input.addEventListener("input",function(){
+
+socket.emit("typing",{sender:sender,receiver:receiver})
+
+clearTimeout(typingTimer)
+
+typingTimer=setTimeout(()=>{
+socket.emit("stop_typing",{sender:sender,receiver:receiver})
+},1000)
+
+})
+
+
+socket.on("typing",function(data){
+
+if(data.sender==receiver){
+typingStatus.innerText="typing..."
+}
+
+})
+
+
+socket.on("stop_typing",function(data){
+
+if(data.sender==receiver){
+typingStatus.innerText=""
+}
+
+})
+
+
+/* RECEIVE MESSAGE */
+
+socket.on("receive_message",function(data){
+
+if(data.sender==sender) return
+
+addMessage(data.message,false)
+
+socket.emit("read_message",{
+sender:receiver,
+receiver:sender
+})
+
+})
+
+
+/* READ RECEIPT */
+
+socket.on("message_read",function(data){
+
+let status=document.getElementById("status-"+data.message_id)
+
+if(status){
+status.innerText="✔✔"
+}
+
+})
+
+
+/* ADD MESSAGE */
+
+function addMessage(message,mine){
+
+let row=document.createElement("div")
+row.className="msg-row "+(mine?"me":"them")
+
+let bubble=document.createElement("div")
+bubble.className="bubble"
+
+bubble.innerHTML=message+
+
+'<div class="msg-meta"><span>'+currentTime()+'</span>'+
+
+(mine?'<span class="msg-status">✔</span>':'')+
+
+'</div>'
+
+row.appendChild(bubble)
+
+chatBox.appendChild(row)
+
+chatBox.scrollTop=chatBox.scrollHeight
+
+}
+
+
+/* TIME */
+
+function currentTime(){
+
+let d=new Date()
+
+let h=d.getHours().toString().padStart(2,"0")
+let m=d.getMinutes().toString().padStart(2,"0")
+
+return h+":"+m
+
+}
+
+</script>
+
+{% endblock %}

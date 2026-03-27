@@ -1,0 +1,385 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Animated Background -->
+
+<div class="profile-bg"></div>
+
+<div class="container py-5">
+
+<div class="row g-4">
+
+<!-- PROFILE SIDEBAR -->
+
+<div class="col-lg-4">
+
+<div class="profile-card text-center">
+
+<div class="avatar">
+
+{% if user.avatar %}
+<img src="{{ url_for('static', filename='uploads/avatars/' + user.avatar) }}">
+{% else %}
+{{ user.name[0] }}
+{% endif %}
+
+</div>
+
+<h4 class="mt-3">{{ user.name }}</h4>
+
+<p class="text-muted">{{ user.email }}</p>
+
+<hr>
+
+<a href="/edit-profile" class="btn btn-outline-primary w-100 mb-2">
+Edit Profile
+</a>
+
+<a href="/orders" class="btn btn-outline-dark w-100 mb-2">
+My Orders
+</a>
+<a href="{{ url_for('track_order') }}" class="btn btn-outline-primary w-100 mb-2">
+📦 Tracking
+</a>
+
+<a href="/refunds" class="btn btn-outline-success w-100 mb-2">
+Refunds
+</a>
+
+<a href="/my-disputes" class="btn btn-outline-danger w-100 mb-2">
+My Disputes
+</a>
+
+<a href="/notifications" class="btn btn-outline-secondary w-100 mb-2">
+Notifications
+</a>
+
+<a href="/help" class="btn btn-outline-secondary w-100">
+Help Centre
+</a>
+
+</div>
+
+</div>
+
+<!-- ORDER HISTORY -->
+
+<div class="col-lg-8">
+
+<h4 class="mb-4 fw-bold">Recent Orders</h4>
+
+{% if orders %}
+
+{% for order in orders %}
+
+<div class="order-card">
+
+<div class="order-left">
+
+<img src="{{ url_for('static', filename='uploads/' + order.product_image) }}">
+
+<div>
+
+<h6 class="fw-bold">{{ order.product_name }}</h6>
+
+<small class="text-muted">
+Order ID: {{ order.order_id }}
+</small>
+
+<br>
+
+<small class="text-muted">
+Ordered on {{ order.purchase_time.strftime('%d %b %Y') }}
+</small>
+
+</div>
+
+</div>
+
+<div class="order-right">
+
+<p class="price">
+₹{{ order.price }}
+</p>
+
+<span class="badge
+
+{% if order.fulfillment_status == "Delivered" %}
+bg-success
+{% elif order.fulfillment_status == "Shipped" %}
+bg-primary
+{% elif order.fulfillment_status == "Processing" %}
+bg-warning text-dark
+{% elif order.fulfillment_status == "Cancelled" %}
+bg-danger
+{% else %}
+bg-secondary
+{% endif %}
+
+">
+
+{{ order.fulfillment_status }}
+
+</span>
+<a href="/chat/1" class="btn btn-outline-primary btn-sm mt-2">
+💬 Chat Support
+</a>
+{% if order.tracking_id %}
+
+<div style="position:relative; z-index:20;">
+    <a href="{{ url_for('track_order', tracking_id=order.tracking_id) }}"
+       class="badge bg-dark px-3 py-2"
+       style="text-decoration:none; cursor:pointer;">
+       📦 {{ order.tracking_id }}
+    </a>
+</div>
+
+
+{% if order.tracking_status %}
+<br>
+<small class="text-muted">
+Tracking: {{ order.tracking_status }}
+</small>
+{% endif %}
+{% endif %}
+
+
+
+{% if order.refund_status and order.refund_status != "None" %}
+
+<br>
+
+<small class="text-muted">
+
+Refund:
+
+{% if order.refund_status == "Processing" %} <span class="badge bg-warning text-dark">
+Refund Processing
+</span>
+
+{% elif order.refund_status == "Credited" %} <span class="badge bg-success">Credited</span>
+
+{% else %}
+{{ order.refund_status }}
+
+{% endif %}
+
+</small>
+
+{% endif %}
+
+</div>
+
+</div>
+
+<!-- DISPUTE STATUS -->
+
+{% if order.dispute %}
+
+<div class="dispute-box">
+
+⚠ Dispute Ticket: <b>{{ order.dispute.ticket_id }}</b>
+
+<br>
+
+Status:
+
+<span class="badge
+
+{% if order.dispute.status == "Open" %}
+bg-danger
+{% elif order.dispute.status == "Under Review" %}
+bg-warning text-dark
+{% elif order.dispute.status == "Resolved" %}
+bg-success
+{% else %}
+bg-secondary
+{% endif %}
+
+">
+
+{{ order.dispute.status }}
+
+</span>
+
+</div>
+
+{% endif %}
+
+{% endfor %}
+
+{% else %}
+
+<div class="empty-orders">
+
+<h5>No orders yet</h5>
+
+<p class="text-muted">
+Looks like you haven't purchased anything yet.
+</p>
+
+<a href="/" class="btn btn-dark mt-3">
+Browse Products
+</a>
+
+</div>
+
+{% endif %}
+
+</div>
+
+</div>
+
+</div>
+
+<style>
+.badge {
+    position: relative;
+    z-index: 10;
+}
+/* Animated Background */
+
+.profile-bg{
+position:fixed;
+inset:0;
+background:linear-gradient(-45deg,#eef4ff,#eaf6ff,#f5f9ff,#eef4ff);
+background-size:400% 400%;
+animation:profileGradient 16s ease infinite;
+z-index:-5;
+}
+
+@keyframes profileGradient{
+0%{background-position:0% 50%}
+50%{background-position:100% 50%}
+100%{background-position:0% 50%}
+}
+
+
+/* PROFILE CARD */
+
+.profile-card{
+background:rgba(255,255,255,0.85);
+backdrop-filter:blur(10px);
+padding:32px;
+border-radius:20px;
+box-shadow:0 15px 40px rgba(0,0,0,0.12);
+}
+
+
+/* AVATAR */
+
+.avatar{
+width:90px;
+height:90px;
+border-radius:50%;
+background:#4f46e5;
+color:white;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:36px;
+margin:auto;
+overflow:hidden;
+}
+
+.avatar img{
+width:100%;
+height:100%;
+object-fit:cover;
+}
+
+
+/* ORDER CARD */
+
+.order-card{
+background:rgba(255,255,255,0.92);
+border-radius:18px;
+padding:20px;
+margin-bottom:15px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+box-shadow:0 12px 35px rgba(0,0,0,0.08);
+transition:.25s;
+}
+
+.order-card:hover{
+transform:translateY(-3px);
+box-shadow:0 18px 40px rgba(0,0,0,0.12);
+}
+
+
+/* ORDER LEFT */
+
+.order-left{
+display:flex;
+gap:15px;
+align-items:center;
+}
+
+.order-left img{
+width:60px;
+height:60px;
+border-radius:10px;
+object-fit:cover;
+}
+
+
+/* PRICE */
+
+.price{
+color:#16a34a;
+font-weight:700;
+font-size:16px;
+}
+
+
+/* DISPUTE BOX */
+
+.dispute-box{
+background:#fff3cd;
+border-radius:12px;
+padding:12px 16px;
+margin-bottom:20px;
+font-size:14px;
+border-left:4px solid #f59e0b;
+}
+
+
+/* EMPTY ORDERS */
+
+.empty-orders{
+text-align:center;
+padding:60px;
+background:white;
+border-radius:18px;
+box-shadow:0 12px 30px rgba(0,0,0,0.08);
+}
+.profile-card a.active{
+background:#2563eb;
+color:white !important;
+}
+/* BACKGROUND */
+
+.bg-gradient-layer{
+position:fixed;
+inset:0;
+background:linear-gradient(135deg,#eef2ff,#f8fafc);
+z-index:-5;
+}
+
+.blob{
+position:fixed;
+width:420px;
+height:420px;
+filter:blur(90px);
+opacity:.6;
+z-index:-4;
+}
+
+.blob1{background:#6366f1;top:-120px;left:-120px;}
+.blob2{background:#06b6d4;bottom:-120px;right:-120px;}
+.blob3{background:#22c55e;top:40%;left:60%;}
+</style>
+
+{% endblock %}

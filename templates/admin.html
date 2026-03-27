@@ -1,0 +1,1190 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- HOMEPAGE STYLE BACKGROUND LAYER -->
+
+<div class="admin-bg"></div>
+<div class="admin-blob blob1"></div>
+<div class="admin-blob blob2"></div>
+<div class="admin-blob blob3"></div>
+
+<style>
+
+/* ===== ORIGINAL STYLES (kept) ===== */
+
+.admin-layout{
+display:flex;
+min-height:100vh;
+}
+
+.sidebar{
+width:240px;
+background:#0f172a;
+color:white;
+padding:25px 15px;
+position:sticky;
+top:0;
+height:100vh;
+}
+
+.sidebar h4{
+font-weight:700;
+margin-bottom:25px;
+}
+
+.sidebar a{
+display:block;
+padding:10px 12px;
+border-radius:8px;
+color:#cbd5f1;
+text-decoration:none;
+margin-bottom:8px;
+transition:.2s;
+}
+
+.sidebar a:hover{
+background:#1e293b;
+color:white;
+}
+
+.admin-content{
+flex:1;
+padding:30px;
+background:#f8fafc;
+}
+
+.stat-card{
+border-radius:14px;
+padding:20px;
+color:white;
+transition:.3s;
+box-shadow:0 10px 25px rgba(0,0,0,.1);
+}
+
+.stat-card:hover{
+transform:translateY(-3px);
+}
+
+.stat-number{
+font-size:28px;
+font-weight:700;
+}
+
+.users{background:#3b82f6;}
+.products{background:#22c55e;}
+.orders{background:#f59e0b;}
+.revenue{background:#ef4444;}
+.payout{background:#8b5cf6;}
+.disputes{background:#dc2626;}
+.refunds{background:#14b8a6;}
+
+.section-card{
+background:white;
+border-radius:14px;
+padding:22px;
+margin-top:30px;
+box-shadow:0 10px 20px rgba(0,0,0,.05);
+}
+
+/* ===== HOMEPAGE UI ADDITIONS (visual only) ===== */
+
+.admin-bg{
+position:fixed;
+inset:0;
+background:linear-gradient(135deg,#eef2ff,#f8fafc);
+z-index:-5;
+}
+
+.admin-blob{
+position:fixed;
+width:420px;
+height:420px;
+filter:blur(90px);
+opacity:.6;
+z-index:-4;
+}
+
+.blob1{background:#6366f1;top:-120px;left:-120px;}
+.blob2{background:#06b6d4;bottom:-120px;right:-120px;}
+.blob3{background:#22c55e;top:40%;left:60%;}
+
+/* glass effect */
+
+.section-card{
+background:rgba(255,255,255,0.85);
+backdrop-filter:blur(12px);
+border-radius:16px;
+box-shadow:0 15px 40px rgba(0,0,0,0.08);
+}
+
+.stat-card{
+backdrop-filter:blur(6px);
+border:1px solid rgba(255,255,255,0.25);
+}
+
+.sidebar{
+background:rgba(15,23,42,0.95);
+backdrop-filter:blur(10px);
+}
+
+.table{
+background:white;
+border-radius:12px;
+overflow:hidden;
+}
+
+.section-card:hover{
+transform:translateY(-3px);
+transition:0.25s;
+box-shadow:0 20px 45px rgba(0,0,0,0.12);
+}
+
+</style>
+
+<div class="admin-layout">
+
+<!-- SIDEBAR (unchanged) -->
+
+<div class="sidebar">
+
+<h4>Admin Panel</h4>
+
+<a href="#dashboard">Dashboard</a> <a href="#analytics">Analytics</a> <a href="#payouts">Seller Payouts</a> <a href="#refunds">Refunds</a> <a href="#risk">Risk Alerts</a> <a href="#products">Products</a> <a href="#users">Users</a> <a href="#coupons">Coupons</a> <a href="#disputes">Disputes</a><a href="#chatrequests">Chat Requests</a> <a href="#platformfee">Platform Fee</a> <a href="#notifications">Notifications</a>
+
+</div>
+
+<div class="admin-content">
+
+<!-- DASHBOARD -->
+
+<h2 id="dashboard">⚙ Admin Dashboard</h2>
+
+<div class="row g-4 mt-2">
+
+<div class="col-md-2">
+<div class="stat-card users">
+<div>Total Users</div>
+<div class="stat-number">{{ total_users }}</div>
+</div>
+</div>
+
+<div class="col-md-2">
+<div class="stat-card products">
+<div>Total Products</div>
+<div class="stat-number">{{ total_products }}</div>
+</div>
+</div>
+
+<div class="col-md-2">
+<div class="stat-card orders">
+<div>Total Orders</div>
+<div class="stat-number">{{ total_orders }}</div>
+</div>
+</div>
+
+<div class="col-md-2">
+<div class="stat-card revenue">
+<div>Total Revenue</div>
+<div class="stat-number">₹{{ total_sales }}</div>
+</div>
+</div>
+
+<div class="col-md-2">
+<div class="stat-card payout">
+<div>Total Payouts</div>
+<div class="stat-number">₹{{ total_payouts }}</div>
+</div>
+</div>
+
+<div class="col-md-2">
+<div class="stat-card refunds">
+<div>Total Refunds</div>
+<div class="stat-number">₹{{ total_refunds }}</div>
+</div>
+</div>
+
+</div>
+
+<!-- ANALYTICS -->
+
+<div id="analytics" class="section-card">
+
+<h4>Platform Financial Analytics</h4>
+<canvas id="financeChart"></canvas>
+
+<hr>
+
+<h5 class="mt-4">Refund Monitoring</h5>
+<canvas id="refundChart"></canvas>
+<hr>
+
+<h5 class="mt-4">Platform Revenue Split</h5>
+<canvas id="platformChart"></canvas>
+</div>
+
+
+
+<!-- ORDER TRACKING -->
+
+<div id="orders" class="section-card">
+
+<h4>Order Tracking</h4>
+
+<table class="table table-hover">
+
+<tr>
+<th>Order</th>
+<th>Tracking ID</th>
+<th>Buyer</th>
+<th>Seller</th>
+<th>Status</th>
+<th>Tracking Status</th>
+<th>Location</th>
+<th>Shipment Address</th>
+<th>Seller Note</th>
+<th>Action</th>
+</tr>
+
+{% for o in orders %}
+
+<tr>
+
+    <td>{{o.order_id}}</td>
+
+<td>
+
+{% if o.tracking_id %}
+
+<a href="/track?tracking_id={{o.tracking_id}}" class="badge bg-dark">
+{{o.tracking_id}}
+</a>
+
+<button
+class="btn btn-sm btn-outline-secondary ms-1"
+onclick="
+navigator.clipboard.writeText('{{o.tracking_id}}');
+this.innerText='Copied';
+setTimeout(()=>this.innerText='Copy',1500);
+">
+Copy
+</button>
+
+{% else %}
+
+<span class="text-muted">Not Generated</span>
+
+{% endif %}
+
+</td>
+<td>
+
+<a href="/chat/{{o.buyer_id}}" class="btn btn-success btn-sm">
+Chat Buyer
+</a>
+
+<a href="/chat/{{o.seller_id}}" class="btn btn-info btn-sm">
+Chat Seller
+</a>
+
+</td>
+
+<td>{{o.buyer_id}}</td>
+<td>{{o.seller_id}}</td>
+
+
+<td>
+<span class="badge bg-primary">{{o.status}}</span>
+</td>
+
+<td>
+{% if o.tracking_status %}
+<span class="badge bg-info text-dark">{{o.tracking_status}}</span>
+{% else %}
+<span class="text-muted">Not Updated</span>
+{% endif %}
+</td>
+
+<td>
+{% if o.tracking_location %}
+{{o.tracking_location}}
+{% else %}
+<span class="text-muted">--</span>
+{% endif %}
+</td>
+
+<td>
+{% if o.shipment_address %}
+{{o.shipment_address}}
+{% else %}
+<span class="text-muted">--</span>
+{% endif %}
+</td>
+
+<td>
+{% if o.tracking_note %}
+{{o.tracking_note}}
+{% else %}
+<span class="text-muted">--</span>
+{% endif %}
+</td>
+
+<td>
+
+{% if o.status != "Cancelled" and o.status != "Delivered" %}
+
+<form method="POST" action="/admin/cancel-order/{{o.id}}">
+
+<textarea
+name="reason"
+class="form-control form-control-sm mb-1"
+placeholder="Reason for cancellation"
+required></textarea>
+
+<button class="btn btn-danger btn-sm w-100">
+Cancel Order
+</button>
+
+</form>
+
+{% else %}
+
+<span class="text-muted">Locked</span>
+
+{% endif %}
+
+</td>
+<td>
+
+{% if o.chat_enabled %}
+
+<a href="/messages/{{o.seller_id}}" class="btn btn-success btn-sm">
+💬 Chat Seller
+</a>
+
+{% else %}
+
+<a href="/admin/enable-chat/{{o.id}}" class="btn btn-primary btn-sm">
+Enable Chat
+</a>
+
+{% endif %}
+
+</td>
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+
+<!-- SELLER PAYOUTS -->
+
+<div id="payouts" class="section-card">
+
+<h4>Seller Payouts</h4>
+
+<table class="table table-hover">
+
+<tr>
+<th>Order</th>
+<th>Seller</th>
+<th>Amount</th>
+<th>Payout TXN</th>
+<th>Status</th>
+<th>Action</th>
+<th>Chat</th>
+</tr>
+
+{% for order in orders %}
+
+<tr>
+<td>{{order.order_id}}</td>
+<td>{{order.seller_id}}</td>
+<td>₹{{order.price}}</td>
+
+<td>
+{% if order.payout_txn_id %}
+<span class="text-success">{{order.payout_txn_id}}</span>
+{% else %}
+<span class="text-muted">Not Paid</span>
+{% endif %}
+</td>
+
+<td>
+{% if order.payout_status == "Paid" %}
+<span class="badge bg-success">Paid</span>
+{% else %}
+<span class="badge bg-warning text-dark">Pending</span>
+{% endif %}
+</td>
+
+<td>
+
+{% if order.payout_status == "Pending" %}
+
+<a href="/admin/payout-gateway/{{order.id}}" class="btn btn-success btn-sm">
+Pay Seller
+</a>
+
+{% else %} <span class="text-muted">Completed</span>
+{% endif %}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+<!-- REFUNDS -->
+
+<div id="refunds" class="section-card">
+
+<h4>Refund Management</h4>
+
+<table class="table table-hover">
+
+<tr>
+<th>Refund ID</th>
+<th>Order</th>
+<th>Buyer</th>
+<th>Seller</th>
+<th>Cancelled By</th>
+<th>Amount</th>
+<th>Status</th>
+<th>Refund TXN</th>
+</tr>
+
+{% for r in refunds %}
+
+<tr>
+
+<td>{{ r.refund_id }}</td>
+<td>
+{% if r.order_id %}
+Order #{{ r.order_id }}
+{% elif r.product_id %}
+Product #{{ r.product_id }}
+{% else %}
+—
+{% endif %}
+</td>
+<td>{{ r.buyer_id }}</td>
+<td>{{ r.seller_id }}</td>
+
+<td>
+{% if r.cancelled_by %}
+{{ r.cancelled_by }}
+{% else %}
+N/A
+{% endif %}
+</td>
+
+<td>₹{{ r.amount }}</td>
+
+<td>
+
+{% if r.status == "Processing" %} <span class="badge bg-warning text-dark">Processing</span>
+
+{% elif r.status == "Credited" %} <span class="badge bg-success">Refunded</span>
+{% endif %}
+
+</td>
+
+<td>
+
+{% if r.refund_transaction_id %} <span class="text-success">{{ r.refund_transaction_id }}</span>
+{% else %} <span class="text-muted">Pending</span>
+{% endif %}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+<!-- RISK ALERTS -->
+<div id="risk" class="section-card">
+
+<h4>Risk Alerts</h4>
+
+<table class="table table-hover">
+
+<tr>
+<th>Type</th>
+<th>User</th>
+<th>Details</th>
+</tr>
+
+{% for r in risks %}
+
+<tr>
+<td>{{r.type}}</td>
+<td>{{r.user_id}}</td>
+<td>{{r.message}}</td>
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+<!-- DISPUTE MANAGEMENT -->
+
+<div id="disputes" class="section-card">
+
+<h4>Dispute Management Dashboard</h4>
+
+<table class="table table-hover">
+
+<tr>
+<th>Dispute ID</th>
+<th>Order</th>
+<th>Buyer</th>
+<th>Seller</th>
+<th>Reason</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+
+{% for d in disputes %}
+
+<tr>
+
+<td>{{d.dispute_id}}</td>
+<td>{{d.order_id}}</td>
+<td>{{d.buyer_id}}</td>
+<td>{{d.seller_id}}</td>
+
+<td>
+{{d.reason}}
+</td>
+
+<td>
+
+{% if d.status == "Open" %} <span class="badge bg-danger">Open</span>
+
+{% elif d.status == "Investigating" %} <span class="badge bg-warning text-dark">Investigating</span>
+
+{% elif d.status == "Resolved" %} <span class="badge bg-success">Resolved</span>
+
+{% endif %}
+
+</td>
+
+<td>
+
+{% if d.status != "Resolved" %}
+
+<a href="/admin/resolve-dispute/{{d.id}}" class="btn btn-success btn-sm">
+Resolve
+</a>
+
+<a href="/admin/reject-dispute/{{d.id}}" class="btn btn-danger btn-sm">
+Reject
+</a>
+
+{% else %}
+
+<span class="text-muted">Closed</span>
+
+{% endif %}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+<!-- CHAT REQUESTS -->
+
+<div id="chatrequests" class="section-card">
+
+<h4>Chat Access Requests</h4>
+
+<table class="table table-hover">
+
+<tr>
+<th>Request ID</th>
+<th>Order</th>
+<th>Sender</th>
+<th>Receiver</th>
+<th>Reason</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+
+{% for r in chat_requests %}
+
+<tr>
+
+<td>{{ r.id }}</td>
+<td>{{ r.order_id }}</td>
+<td>{{ r.sender_id }}</td>
+<td>{{ r.receiver_id }}</td>
+
+<td>
+<b>User:</b> {{ r.reason }}<br>
+
+{% if r.admin_reason %}
+<b class="text-danger">Admin:</b> {{ r.admin_reason }}
+{% endif %}
+</td>
+
+<td>
+
+{% if r.status == "Pending" %}
+<span class="badge bg-warning text-dark">Pending</span>
+
+{% elif r.status == "Approved" %}
+<span class="badge bg-success">Approved</span>
+
+{% elif r.status == "Rejected" %}
+<span class="badge bg-danger">Rejected</span>
+
+{% endif %}
+
+</td>
+
+<td>
+
+{% if r.status == "Pending" %}
+
+<a href="/admin/approve-chat/{{r.id}}" class="btn btn-success btn-sm">
+Approve
+</a>
+
+<form method="POST" action="/admin/reject-chat/{{r.id}}" style="display:inline;">
+<textarea name="admin_reason"
+class="form-control form-control-sm mb-1"
+placeholder="Reason for rejection"
+required></textarea>
+<button class="btn btn-danger btn-sm">Reject</button>
+</form>
+
+{% else %}
+
+<span class="text-muted">Handled</span>
+
+{% endif %}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+<!-- PRODUCTS -->
+
+<div id="products" class="section-card">
+
+<h4>Product Moderation</h4>
+
+<table class="table">
+
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Price</th>
+<th>Action</th>
+</tr>
+
+{% for p in products %}
+
+<tr>
+
+<td>{{p.id}}</td>
+<td>{{p.name}}</td>
+<td>₹{{p.price}}</td>
+
+<td>
+<a href="/admin/delete-product/{{p.id}}" class="btn btn-danger btn-sm">
+Delete
+</a>
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+<!-- CATEGORY-->
+
+<div id="categories" class="section-card">
+
+<h4>Category Management</h4>
+
+<table class="table table-hover">
+
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Image</th>
+<th>Action</th>
+</tr>
+
+{% for c in categories %}
+
+<tr>
+<td>{{c.id}}</td>
+<td>{{c.name}}</td>
+
+<td>
+<img src="{{ url_for('static', filename='category/' + (c.image or 'default.jpg')) }}" width="60">
+</td>
+
+<td>
+<a href="/admin/delete-category/{{c.id}}" class="btn btn-danger btn-sm">
+Delete
+</a>
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+<!-- USERS -->
+
+<div id="users" class="section-card">
+
+<h4>User Management</h4>
+
+<table class="table table-striped">
+
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Email</th>
+<th>Role</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+
+{% for u in users %}
+
+<tr>
+
+<td>{{u.id}}</td>
+<td>{{u.name}}</td>
+<td>{{u.email}}</td>
+
+<td>
+{% if u.role == "seller" %}
+<span class="badge bg-primary">Seller</span>
+{% else %}
+<span class="badge bg-secondary">Buyer</span>
+{% endif %}
+</td>
+
+<td>
+{% if u.is_banned %}
+<span class="badge bg-danger">Banned</span>
+{% else %}
+<span class="badge bg-success">Active</span>
+{% endif %}
+</td>
+
+<td>
+
+{% if u.is_admin %}
+
+<span class="badge bg-dark">System Admin</span>
+
+{% elif u.is_banned %}
+
+<a href="/admin/unban-user/{{u.id}}" class="btn btn-success btn-sm">Unban</a>
+
+{% else %}
+
+<a href="/admin/ban-user/{{u.id}}" class="btn btn-warning btn-sm">Ban</a>
+
+{% endif %}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+
+<!-- COUPON TABLE -->
+
+<div id="coupons" class="section-card">
+
+<h4>Coupon Management</h4>
+
+<!-- CREATE COUPON -->
+
+<form method="POST" action="/admin/add-coupon" class="row g-2 mb-4">
+
+<div class="col-md-2">
+<input name="code" class="form-control" placeholder="Code" required>
+</div>
+
+<div class="col-md-2">
+<input name="discount" type="number" class="form-control" placeholder="%" required>
+</div>
+
+<div class="col-md-2">
+<input name="min_amount" type="number" class="form-control" placeholder="Min ₹">
+</div>
+
+<div class="col-md-2">
+<input name="expiry" type="date" class="form-control">
+</div>
+
+<div class="col-md-2">
+<input name="max_usage" type="number" class="form-control" placeholder="Max Uses">
+</div>
+
+<div class="col-md-2">
+<input name="per_user_limit" type="number" class="form-control" placeholder="Per User">
+</div>
+
+<div class="col-md-2">
+<button class="btn btn-success w-100">Create</button>
+</div>
+
+</form>
+
+<!-- TABLE -->
+
+<h5>All Coupons</h5>
+
+<table class="table table-hover">
+
+<tr>
+<th>Code</th>
+<th>%</th>
+<th>Min</th>
+<th>Expiry</th>
+<th>Status</th>
+<th>Usage</th>
+<th>Per User</th>
+<th>Action</th>
+</tr>
+
+{% for c in coupons %}
+<tr>
+
+<td><b>{{c.code}}</b></td>
+<td>{{c.discount}}%</td>
+<td>{{c.min_amount or '-'}}</td>
+
+<td>
+{% if c.expiry %}
+{{c.expiry}}
+{% else %}
+<span class="text-muted">No limit</span>
+{% endif %}
+</td>
+
+<td>
+{% if not c.is_active %}
+<span class="badge bg-secondary">Disabled</span>
+
+{% elif c.expiry and c.expiry < current_date %}
+<span class="badge bg-danger">Expired</span>
+
+{% elif c.max_usage and c.used_count >= c.max_usage %}
+<span class="badge bg-dark">Limit Reached</span>
+
+{% else %}
+<span class="badge bg-success">Active</span>
+{% endif %}
+</td>
+
+<td>
+<span class="badge bg-info text-dark">
+{{c.used_count}} / {{c.max_usage or "∞"}}
+</span>
+</td>
+
+<td>
+{{c.per_user_limit or "∞"}}
+</td>
+
+<td>
+
+{% if c.is_active %}
+<a href="/admin/toggle-coupon/{{c.id}}" class="btn btn-warning btn-sm">
+Disable
+</a>
+{% else %}
+<a href="/admin/toggle-coupon/{{c.id}}" class="btn btn-success btn-sm">
+Enable
+</a>
+{% endif %}
+
+</td>
+
+</tr>
+{% endfor %}
+
+</table>
+
+<hr>
+
+<!-- 📊 ANALYTICS -->
+
+<h5>Coupon Usage Analytics</h5>
+<canvas id="couponChart"></canvas>
+
+</div>
+<!-- NOTIFICATIONS -->
+
+<div id="notifications" class="section-card">
+
+<h4>Send Platform Notification</h4>
+
+<form method="POST" action="/admin/send-notification" class="row g-2 mb-3">
+
+<div class="col-md-3">
+<input name="title" class="form-control" placeholder="Title" required>
+</div>
+
+<div class="col-md-5">
+<input name="message" class="form-control" placeholder="Message" required>
+</div>
+
+<div class="col-md-2">
+<select name="target" class="form-control">
+<option value="all">All Users</option>
+<option value="buyers">Buyers</option>
+<option value="sellers">Sellers</option>
+</select>
+</div>
+
+<div class="col-md-2">
+<button class="btn btn-primary w-100">
+Send
+</button>
+</div>
+
+</form>
+
+<h5>Recent Notifications</h5>
+
+<table class="table table-striped">
+
+<tr>
+<th>ID</th>
+<th>Title</th>
+<th>Message</th>
+<th>Target</th>
+<th>Date</th>
+</tr>
+
+{% for n in notifications %}
+
+<tr>
+<td>{{n.id}}</td>
+<td>{{n.title}}</td>
+<td>{{n.message}}</td>
+<td>{{n.target}}</td>
+<td>{{n.created_at}}</td>
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+
+<!-- PLATFORM FEE -->
+
+<div id="platformfee" class="section-card">
+
+<h4>Platform Fee Settings</h4>
+
+<form method="POST" action="/admin/update-platform-fee">
+
+<div class="row g-2">
+
+<div class="col-md-4">
+
+<input
+type="number"
+name="fee"
+class="form-control"
+value="{{ platform_fee }}"
+min="0"
+max="50"
+required>
+
+</div>
+
+<div class="col-md-3">
+
+<button class="btn btn-primary w-100">
+Update Fee
+</button>
+
+</div>
+
+</div>
+
+</form>
+
+<p class="text-muted mt-2">
+This percentage will be deducted from seller payouts before transfer.
+</p>
+
+</div>
+
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+// =======================
+// FINANCE CHART
+// =======================
+
+const financeChartEl = document.getElementById("financeChart");
+
+if (financeChartEl) {
+    new Chart(financeChartEl, {
+        type: 'bar',
+        data: {
+            labels: ["Orders","Payouts","Refunds","Disputes"],
+            datasets: [{
+                label: "Marketplace Activity",
+                data: [
+                    {{ total_orders or 0 }},
+                    {{ total_payouts or 0 }},
+                    {{ total_refunds or 0 }},
+                    {{ open_disputes or 0 }}
+                ],
+                backgroundColor: [
+                    "#f59e0b",
+                    "#8b5cf6",
+                    "#14b8a6",
+                    "#ef4444"
+                ]
+            }]
+        }
+    });
+}
+
+
+// =======================
+// REFUND CHART
+// =======================
+
+const refundChartEl = document.getElementById("refundChart");
+
+if (refundChartEl) {
+    new Chart(refundChartEl, {
+        type: 'doughnut',
+        data: {
+            labels: ["Processing","Completed"],
+            datasets: [{
+                data: [
+                    {{ refund_processing or 0 }},
+                    {{ refund_completed or 0 }}
+                ],
+                backgroundColor: ["#f59e0b","#22c55e"]
+            }]
+        }
+    });
+}
+
+
+// =======================
+// COUPON ANALYTICS
+// =======================
+
+const couponChartEl = document.getElementById("couponChart");
+
+if (couponChartEl) {
+
+    const labels = [
+        {% for c in coupons %}
+        "{{ c.code }}"{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const data = [
+        {% for c in coupons %}
+        {{ c.used_count or 0 }}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    new Chart(couponChartEl, {
+        type: 'bar',
+        data: {
+            labels: labels.length ? labels : ["No Data"],
+            datasets: [{
+                label: "Coupon Usage",
+                data: data.length ? data : [0],
+                backgroundColor: "#3b82f6"
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: true
+                }
+            }
+        }
+    });
+}
+// =======================
+// PLATFORM EARNINGS CHART
+// =======================
+
+const platformChartEl = document.getElementById("platformChart");
+
+if (platformChartEl) {
+    new Chart(platformChartEl, {
+        type: 'doughnut',
+        data: {
+            labels: ["Platform Earnings", "Seller Earnings"],
+            datasets: [{
+                data: [
+                    {{ platform_earnings or 0 }},
+                    {{ seller_earnings or 0 }}
+                ],
+                backgroundColor: [
+                    "#6366f1",
+                    "#22c55e"
+                ]
+            }]
+        }
+    });
+}
+</script>
+
+{% endblock %}

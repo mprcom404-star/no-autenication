@@ -1,0 +1,49 @@
+{% for item in items %}
+
+<div class="col-lg-3 col-md-4 col-6 product-card-wrapper">
+
+<div class="product-card liquid-glass spotlight">
+
+<div class="product-img">
+
+{% if item.images and item.images|length > 0 %}
+<img src="{{ url_for('static', filename='uploads/' + item.images[0].image) }}">
+{% else %}
+<img src="{{ url_for('static', filename='uploads/noimage.png') }}">
+{% endif %}
+
+<div class="product-actions">
+
+<button class="wishlist-btn" data-id="{{item.id}}">❤</button>
+
+<button onclick="quickView({{item.id}})" class="quick-btn">
+<i class="bi bi-eye"></i>
+</button>
+
+<a href="/buy-now/{{item.id}}" class="btn btn-primary btn-sm">
+Buy
+</a>
+
+</div>
+
+</div>
+
+<div class="product-body">
+
+<h6>{{ item.name }}</h6>
+
+<p class="product-desc">
+{{ item.description[:80] }}
+</p>
+
+<span class="price">
+₹{{ item.price }}
+</span>
+
+</div>
+
+</div>
+
+</div>
+
+{% endfor %}
